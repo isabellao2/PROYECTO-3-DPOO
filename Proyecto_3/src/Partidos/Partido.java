@@ -80,8 +80,13 @@ public abstract class Partido {
 
     public void registrarMarcador(int local, int visitante) {
     	/** marcador final de cada partido y sin empate en baloncesto ni voleibol. En voleibol el marcador son sets */
-        
-    	this.marcadorLocal = local;
+    	if (local < 0 || visitante < 0) {
+            throw new IllegalArgumentException("El marcador no puede ser negativo");
+        }
+        if (local == visitante && deporte != null && !deporte.permiteEmpate()) {
+            throw new IllegalArgumentException("En " + deporte.getNombre() + " no puede haber empate");
+        }
+        this.marcadorLocal = local;
         this.marcadorVisitante = visitante;
     }
 

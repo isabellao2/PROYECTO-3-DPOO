@@ -377,14 +377,16 @@ public class MenuSocio {
             }
         }
 
-        // mejorRanking PENDIENTE calcularlo en la lógica (ELO)
-        torneo.inscribirElJugador(socio, companero, false);
-        if (torneo.getTarifa() > 0) {
-            System.out.println("Inscripción realizada. Tarifa: $" + torneo.getTarifa()
-                    + " (el pago se gestiona fuera del sistema).");
-        } else {
-            System.out.println("Inscripción realizada.");
+       boolean mejorRanking = false;
+        for (DisciplinaIndividual d : club.getDisciplinas()) {
+            if (d.getNombre().equalsIgnoreCase(torneo.getDeporte())) {
+                mejorRanking = d.esDeLosMejores(socio);
+                if (companero instanceof Socio) {
+                    mejorRanking = mejorRanking || d.esDeLosMejores((Socio) companero);
+                }
+            }
         }
+        torneo.inscribirElJugador(socio, companero, mejorRanking);
     }
 
     private void retirarseDeTorneo() {
