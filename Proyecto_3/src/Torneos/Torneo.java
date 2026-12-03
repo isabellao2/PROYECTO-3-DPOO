@@ -293,9 +293,17 @@ public class Torneo {
             if (inscripciones.size() < 2) {
                 throw new ClubException("Se necesitan al menos 2 inscritos para iniciar el torneo.");
             }
-            preferencialLiberados = true;
+            liberarCuposPreferenciales();
             estado = EstadoTorneo.EN_CURSO;
         }
+
+            public void liberarCuposPreferenciales() throws ClubException {
+                validarUnaInscripcionAbierta ("liberar cupos preferenciales");
+                preferencialLiberados = true;
+            }
+            public boolean isPreferencialLiberados() {
+                return preferencialLiberados;
+            }
     
             public void finalizar() throws ClubException {
                 if (estado != EstadoTorneo.EN_CURSO) {

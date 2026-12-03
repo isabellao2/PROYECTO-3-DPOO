@@ -64,7 +64,7 @@ public abstract class Partido {
 
     	
     public boolean puedeJugarse(Equipo equipo) {
-     /** Restricción de mínimo (7 fútbol, 5 baloncesto, 6 voleibol)  */
+    // Restricción de mínimo (7 fútbol, 5 baloncesto, 6 voleibol) 
     
             if (equiposParticipantes == null || equiposParticipantes.isEmpty()) {
                 return false;
@@ -79,14 +79,22 @@ public abstract class Partido {
         }
 
     public void registrarMarcador(int local, int visitante) {
-    	/** marcador final de cada partido y sin empate en baloncesto ni voleibol. En voleibol el marcador son sets */
-        
+    	// marcador final de cada partido y sin empate en baloncesto ni voleibol. En voleibol el marcador son sets 
+        if(local <0 || visitante <0){
+            throw new IllegalArgumentException ("No puedes tener un marcador negativo");
+        }
+        if (local == visitante && deporte != null){
+            String dep = deporte.getNombre().toLowerCase();
+            if (dep.contains("baloncesto")|| dep.contains ("voleibol")){
+                throw new IllegalArgumentException ("en"+ deporte.getNombre() + "no se puede tener empate");
+            }
+        }
     	this.marcadorLocal = local;
         this.marcadorVisitante = visitante;
     }
 
     public boolean hayEmpate() {
-    	/** puntos de liga: en fútbol el empate da 1 punto */
+    	//puntos de liga: en fútbol el empate da 1 punto 
     	
         return this.marcadorLocal == this.marcadorVisitante;
     }
