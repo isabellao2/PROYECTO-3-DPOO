@@ -476,6 +476,29 @@ public class Torneo {
 }
 
 
+private void repartirPremios (List <Usuario> ganadores) throws ClubException {
+    if (tipo == TipoTorneo.recreativo){
+        for (Usuario us : ganadores){
+            if (us instanceof Usuarios.Socio){
+                ((Usuarios.Socio)us).agregarBonoDescuento(new BonoDescuento(valorBono, nombre));
+                    premios.add(new PremiosTorneo(u, TipoPremio.BONO, valorBono));
+                    historialEncuentros.add("Bono en efectivo de de $" + (long) valorBono + " para el jugador " + u.getLogin());
+                }
+            }
+            return;
+            }
+            double parte = calcularPremio() / ganadores.size();
+        for (Usuario u : ganadores) {
+            if (u instanceof Empleado) {
+                historialEncuentros.add(u.getLogin() + " ( por ser empleado no recibe premio en efectivo");
+            } else {
+                premios.add(new PremiosTorneo(u, TipoPremio.EFECTIVO, parte));
+                historialEncuentros.add("Premio de $" + (long) parte + " para el usuario " + u.getLogin());
+            }
+        }}
+    
+
+
 
 
                 
