@@ -18,6 +18,7 @@ import Usuarios.Socio;
 import Torneos.Torneo;
 import Torneos.TipoTorneo;
 import Torneos.Modalidad;
+import Torneos.TipoCupo;
 
 class TorneoTest {
 
@@ -31,7 +32,7 @@ class TorneoTest {
     @BeforeEach
     void preparar() {
         competitivo = new Torneo("Copa", TipoTorneo.competitivo, Modalidad.INDIVIDUAL, "Tenis",
-                "Intermedio", 5, 110000, LUNES);
+                "Intermedio", 5, 110000, LUNES, 0);
         socio1 = new Socio("socio1", "x", 20);
         socio2 = new Socio("socio2", "x", 21);
         socio3 = new Socio("socio3", "x", 22);
@@ -47,13 +48,13 @@ class TorneoTest {
     @Test 
     void torneoRecreativoTarifa () {
     	Torneo r = new Torneo("R", TipoTorneo.recreativo, Modalidad.INDIVIDUAL, "Tenis", "Intermedio", 4,
-                9999, LUNES);
+                9999, LUNES, 20000);
         assertEquals(0, r.getTarifa());
     }
     @Test
     void torneoCompetitivoTarifa () {
     	assertThrows(ClubException.class, () -> new Torneo("T", TipoTorneo.competitivo,
-                Modalidad.INDIVIDUAL, "Tenis", "Intermedio", 10, 0, LUNES));
+                Modalidad.INDIVIDUAL, "Tenis", "Intermedio", 10, 0, LUNES, 0));
     }
     @Test
     void noDuplicarInscripcion () {
@@ -78,7 +79,7 @@ class TorneoTest {
     @Test
     void CupoPreferencialSinEstarRanking() {
         Torneo t = new Torneo("P", TipoTorneo.recreativo, Modalidad.INDIVIDUAL, "Tenis", "Avanzado", 2, 0,
-                LUNES);
+                LUNES, 20000);
         t.inscribirElJugador(socio1, null, false);
         assertThrows(ClubException.class, () -> t.inscribirElJugador(socio2, null, false));
         assertEquals(TipoCupo.preferencial, t.inscribirElJugador(socio2, null, true).getTipoCupo());
@@ -92,7 +93,7 @@ class TorneoTest {
     @Test
     void dobleDebeTenerCompaniero() {
         Torneo dobles = new Torneo("D", TipoTorneo.recreativo, Modalidad.DOBLES, "Tenis", "Avanzado", 4, 0,
-                LUNES);
+                LUNES, 20000);
         assertThrows(ClubException.class, () -> dobles.inscribirElJugador(socio1, null, false));
         dobles.inscribirElJugador(socio1, socio2, false);
         assertTrue(dobles.estaInscrito(socio2));
@@ -109,7 +110,7 @@ class TorneoTest {
     void equipoDebeCumplirMinimoDeJugadoresYNoSeRepite() {
         Equipo eq = new Equipo("Águilas", DeporteConjunto.futbol(), Categoria.MAYORES, 12);
         Torneo conj = new Torneo("Mini", TipoTorneo.recreativo, Modalidad.CONJUNTO, "Fútbol", "Mayores", 4,
-                0, LUNES);
+                0, LUNES, 20000);
         assertThrows(ClubException.class, () -> conj.inscripcionEquipos(eq, false));
         for (int i = 1; i <= 7; i++) {
             new Socio("j" + i, "x", 20).inscribirseEnEquipo(eq, "Delantero", i);
@@ -127,4 +128,5 @@ class TorneoTest {
         assertEquals(3, competitivo.getCuposRegularesLibres());
     }
     }
+    
     

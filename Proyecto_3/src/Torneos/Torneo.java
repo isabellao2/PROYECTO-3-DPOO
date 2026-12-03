@@ -373,7 +373,7 @@ public class Torneo {
      public void registrarEncuentro(String descripcionEncuentro) {
         historialEncuentros.add(descripcionEncuentro);
     }
-    public void programarEncuentro (InscripcionTorneo uno, InscripcionTorneo dos) throws ClubException {
+    public EncuentroTorneo programarEncuentro (InscripcionTorneo uno, InscripcionTorneo dos) throws ClubException {
         if (estado != EstadoTorneo.EN_CURSO) {
             throw new ClubException("Solo se pueden programar encuentros en un torneo en curso.");
         }
@@ -477,25 +477,26 @@ public class Torneo {
 
 
 private void repartirPremios (List <Usuario> ganadores) throws ClubException {
-    if (tipo == TipoTorneo.recreativo){
-        for (Usuario us : ganadores){
-            if (us instanceof Usuarios.Socio){
-                ((Usuarios.Socio)us).agregarBonoDescuento(new BonoDescuento(valorBono, nombre));
+    if (tipo == TipoTorneo.recreativo) {
+            for (Usuario u : ganadores) {
+                if (u instanceof Usuarios.Socio) {
+                    ((Usuarios.Socio) u).agregarBonoDescuento(new BonoDescuento(valorBono, nombre));
                     premios.add(new PremiosTorneo(u, TipoPremio.BONO, valorBono));
-                    historialEncuentros.add("Bono en efectivo de de $" + (long) valorBono + " para el jugador " + u.getLogin());
+                    historialEncuentros.add("Bono de descuento de $" + (long) valorBono + " para el jugador " + u.getLogin());
                 }
             }
             return;
-            }
-            double parte = calcularPremio() / ganadores.size();
+        }
+        double parte = calcularPremio() / ganadores.size();
         for (Usuario u : ganadores) {
             if (u instanceof Empleado) {
-                historialEncuentros.add(u.getLogin() + " ( por ser empleado no recibe premio en efectivo");
+                historialEncuentros.add(u.getLogin() + " (por ser empleado no recibe premio en efectivo)");
             } else {
                 premios.add(new PremiosTorneo(u, TipoPremio.EFECTIVO, parte));
                 historialEncuentros.add("Premio de $" + (long) parte + " para el usuario " + u.getLogin());
             }
-        }}
+        }
+    }
     
 // tabla para saber las posiciones 
 public List<PosicionesTorneo> getPosiciones() {
