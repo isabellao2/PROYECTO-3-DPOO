@@ -27,6 +27,8 @@ public class Torneo {
     private EstadoTorneo estado;
     private boolean preferencialLiberados;
     private final List<String> historialEncuentros = new ArrayList<>();
+    private final List<EncuentroTorneo> encuentros = new ArrayList<>();
+    private final List<PremiosTorneo> premios = new ArrayList<>();
     private Usuario ganador;
     private Equipo equipoGanador;
 
