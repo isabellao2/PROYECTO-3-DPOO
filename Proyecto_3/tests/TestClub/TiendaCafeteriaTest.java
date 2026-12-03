@@ -1,5 +1,3 @@
-package tiendacafeteria;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -16,17 +14,17 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import excepciones.ClubException;
-import torneos.BonoDescuento;
-import usuarios.Entrenador;
-import usuarios.Empleado;
-import usuarios.Socio;
-import tiendacafeteria.Bebida;
-import tiendacafeteria.Snack;
-import tiendacafeteria.Articulo;
-import tiendacafeteria.Venta;
-import tiendacafeteria.Cafeteria;
-import tiendacafeteria.TiendaDeportiva;
+import Excepciones.ClubException;
+import Torneos.BonoDescuento;
+import Usuarios.Entrenador;
+import Usuarios.Empleado;
+import Usuarios.Socio;
+import TiendaCafeteria.Bebida;
+import TiendaCafeteria.Snack;
+import TiendaCafeteria.Articulo;
+import TiendaCafeteria.Venta;
+import TiendaCafeteria.Cafeteria;
+import TiendaCafeteria.TiendaDeportiva;
 
 
 class TiendaCafeteriaTest {

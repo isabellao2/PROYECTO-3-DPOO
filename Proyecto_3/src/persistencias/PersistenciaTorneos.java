@@ -8,26 +8,26 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalDate;
  
-import deporteconjunto.Equipo;
-import excepciones.PersistenciaException;
-import torneos.BonoDescuento;
-import torneos.EncuentroTorneo;
-import torneos.EstadoTorneo;
-import torneos.PremiosTorneo;
-import torneos.TipoPremio;
-import usuarios.Socio;
+import DeporteConjunto.Equipo;
+import Excepciones.PersistenciaException;
+import Torneos.BonoDescuento;
+import Torneos.EncuentroTorneo;
+import Torneos.EstadoTorneo;
+import Torneos.PremiosTorneo;
+import Torneos.TipoPremio;
+import Usuarios.Socio;
 import java.util.List;
-import torneos.InscripcionTorneo;
-import torneos.Modalidad;
-import torneos.TipoCupo;
-import torneos.TipoTorneo;
-import torneos.Torneo;
-import usuarios.Usuario;
+import Torneos.InscripcionTorneo;
+import Torneos.Modalidad;
+import Torneos.TipoCupo;
+import Torneos.TipoTorneo;
+import Torneos.Torneo;
+import Usuarios.Usuario;
 import club.Club;
 
 public class PersistenciaTorneos {
  
-    private static final String ARCHIVO_TORNEOS = "torneos.txt";
+    private static final String ARCHIVO_TORNEOS = "Torneos.txt";
     private static final String ARCHIVO_INSCRIPCIONES = "inscripciones_torneo.txt";
     private static final String ARCHIVO_ENCUENTROS = "encuentros_torneo.txt";
     private static final String ARCHIVO_PREMIOS = "premios_torneo.txt";
