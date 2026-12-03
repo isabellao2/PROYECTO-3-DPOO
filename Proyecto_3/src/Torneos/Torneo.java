@@ -366,33 +366,28 @@ public class Torneo {
 
     // Nuevo método para finalizar el torneo con un ganador específico
     public void finalizarTorneo(Usuario ganadorUsuario, Equipo ganadorEquipo) throws ClubException {
-        if (ganadorUsuario instanceof Usuarios.Socio) {
-                    ((Usuarios.Socio) ganadorUsuario).agregarBonoDescuento(new BonoDescuento(valorBono, nombre));
-                    registrarEncuentro("Ganador recreativo con bono asignado: " + ganadorUsuario.getLogin());
-                }
-        
+        if (estado != EstadoTorneo.EN_CURSO) {
+            throw new ClubException("Solo se puede finalizar un torneo en curso.");
+        }
+        List<Usuario> ganadores = new ArrayList<>();
         if (modalidad == Modalidad.CONJUNTO) {
             if (ganadorEquipo == null || !estaInscrito(ganadorEquipo)) {
-                throw new ClubException("Debe especificar un equipo ganador válido que esté inscrito en el torneo.");
+                throw new ClubException("especificar un equipo ganador válido que esté inscrito en el torneo.");
             }
-            this.equipoGanador = ganadorEquipo;
+            ganadores.addAll(ganadorEquipo.getJugadores());
         } else {
             if (ganadorUsuario == null || !estaInscrito(ganadorUsuario)) {
                 throw new ClubException("Debe especificar un participante ganador válido que esté inscrito en el torneo.");
             }
-            
-            // REGLA: Los empleados no reciben premio en efectivo en torneos competitivos
-            if (tipo == TipoTorneo.competitivo && ganadorUsuario instanceof Empleado) {
-                registrarEncuentro("Ganador: " + ganadorUsuario.getLogin() + " (Empleado - Sin premio en efectivo)");
-            } else if (tipo == TipoTorneo.recreativo) {
-                // REGLA: Torneos recreativos premian con un bono de descuento redimible
-                if (ganadorUsuario instanceof Usuarios.Socio) {
-                    registrarEncuentro("Ganador recreativo con bono asignado: " + ganadorUsuario.getLogin());
-                }
+            InscripcionTorneo ins = buscarinscrip(ganadorUsuario);
+            ganadores.add(ins.getParticipante());
+            if (ins.getCompañero() != null) {
+                ganadores.add(ins.getCompañero());
             }
-            this.ganador = ganadorUsuario;
         }
-        
+        repartirPremios(ganadores);
+        this.ganador = ganadorUsuario;
+        this.equipoGanador = ganadorEquipo;
         estado = EstadoTorneo.FINALIZADO;
     }
     
