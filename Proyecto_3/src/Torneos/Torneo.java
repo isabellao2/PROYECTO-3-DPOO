@@ -66,7 +66,8 @@ public class Torneo {
                 this.estado = EstadoTorneo.EN_INSCRIPCION;
                 this.preferencialLiberados = false;
                 this.inscripciones = new ArrayList<>();
-                this.valorBono = (tipo == TipoTorneo.competitivo) ? tarifa * porcentaje_premio : 0;
+                this.valorBono = (tipo == TipoTorneo.recreativo) ? valorBono : 0;
+            
             }
 
             // getters
@@ -472,8 +473,6 @@ public class Torneo {
         this.equipoGanador = ganadorEquipo;
         estado = EstadoTorneo.FINALIZADO;
     }
-    
-}
 
 
 private void repartirPremios (List <Usuario> ganadores) throws ClubException {
@@ -496,7 +495,7 @@ private void repartirPremios (List <Usuario> ganadores) throws ClubException {
                 historialEncuentros.add("Premio de $" + (long) parte + " para el usuario " + u.getLogin());
             }
         }
-    }
+}
     
 // tabla para saber las posiciones 
 public List<PosicionesTorneo> getPosiciones() {
@@ -520,7 +519,7 @@ public List<PosicionesTorneo> getPosiciones() {
                 : Integer.compare(b.getDiferencia(), a.getDiferencia()));
         return tabla;
     }
-
+}
 
 
                 
