@@ -344,11 +344,75 @@ public class Torneo {
                 inscripciones.add(inscripcion);
         }
     }
+
+            public void restaurarLiberados(boolean liberados) {
+                if (liberados) {
+                    this.preferencialLiberados = true;
+                }
+            }
+
+            public void restaurarEncuentro(EncuentroTorneo e) {
+                if (e != null) {
+                    encuentros.add(e);
+                }
+            }
+
+            public void restaurarPremio(PremiosTorneo p) {
+                if (p != null) {
+                    premios.add(p);
+                }
+            }
+
+            public void restaurarGanador(Usuario u, Equipo e) {
+                this.ganador = u;
+                this.equipoGanador = e;
+            }
+
+
     // Registrar un encuentro o resultado en el historial
-    public void registrarEncuentro(String descripcionEncuentro) {
-        if (historialEncuentros == null) {
-        }
+     public void registrarEncuentro(String descripcionEncuentro) {
         historialEncuentros.add(descripcionEncuentro);
+    }
+    public void programarEncuentro (InscripcionTorneo uno, InscripcionTorneo dos) throws ClubException {
+        if (estado != EstadoTorneo.EN_CURSO) {
+            throw new ClubException("Solo se pueden programar encuentros en un torneo en curso.");
+        }
+        if (uno == null || dos == null || uno == dos) {
+            throw new ClubException("Un encuentro necesita dos participantes distintos.");
+        }
+        if (!inscripciones.contains(uno) || !inscripciones.contains(dos)) {
+            throw new ClubException("Ambos participantes deben estar inscritos en " + nombre + ".");
+        }
+        EncuentroTorneo e = new EncuentroTorneo(encuentros.size() + 1, uno, dos);
+        encuentros.add(e);
+        historialEncuentros.add("Registrado " + e);
+        return e;
+    }
+    public void registrarResultado(int numero, int puntos1, int puntos2) throws ClubException {
+        if (estado != EstadoTorneo.EN_CURSO) {
+            throw new ClubException("Solo se registran resultados en un torneo en curso.");
+        }
+        if (puntos1 < 0 || puntos2 < 0) {
+            throw new ClubException("El marcador no puede ser negativo.");
+        }
+        EncuentroTorneo e = buscarEncuentro(numero);
+        if (e == null) {
+            throw new ClubException("No existe el encuentro " + numero + " en " + nombre + ".");
+        }
+        if (e.isJugado()) {
+            throw new ClubException("El encuentro " + numero + " ya tiene resultado.");
+        }
+        e.registrar(puntos1, puntos2);
+        historialEncuentros.add("Resultado " + e);
+    }
+
+    public EncuentroTorneo buscarEncuentro(int numero) {
+        for (EncuentroTorneo e : encuentros) {
+            if (e.getNumero() == numero) {
+                return e;
+            }
+        }
+        return null;
     }
 
     // Consultar el historial detallado (requerimiento)
@@ -362,6 +426,24 @@ public class Torneo {
 
     public Equipo getEquipoGanador() {
         return equipoGanador;
+    }
+
+    public List<EncuentroTorneo> getEncuentros() {
+        return Collections.unmodifiableList(encuentros);
+    }
+
+    public List<PremiosTorneo> getPremios() {
+        return Collections.unmodifiableList(premios);
+    }
+
+    public double getPremioEntregado() {
+        double total = 0;
+        for (PremiosTorneo prem : premios) {
+            if (prem.getTipo() == TipoPremio.EFECTIVO) {
+                total += prem.getValor();
+            }
+        }
+        return total;
     }
 
     // Nuevo método para finalizar el torneo con un ganador específico
