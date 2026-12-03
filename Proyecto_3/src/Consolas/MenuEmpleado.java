@@ -25,6 +25,7 @@ import Usuarios.Empleado;
 import Usuarios.Entrenador;
 import Usuarios.Fisioterapeuta;
 import Usuarios.Socio;
+import Usuarios.SugerenciaProducto;
 import Usuarios.Turno;
 import Usuarios.Usuario;
 
@@ -196,30 +197,37 @@ public class MenuEmpleado {
     }
 
     // Sugerencias
-    private void sugerirProducto() {
-        String descripcion = entrada.leerTexto("Describe el producto que quieres sugerir: ");
-        empleado.sugerirProducto(descripcion);
+
+       private void sugerirProducto() {
+        String nombre = entrada.leerTexto("Nombre del producto: ");
+        double precio = entrada.leerDecimal("Precio: ", 1);
+        boolean esBebida = entrada.leerSiNo("¿Es una bebida? (No = snack)");
+        boolean caliente = false;
+        List<String> alergenos = new ArrayList<>();
+        if (esBebida) {
+            caliente = entrada.leerSiNo("¿Es caliente?");
+        } else {
+            String texto = entrada.leerTexto("Alérgenos separados por coma (o NINGUNO): ");
+            for (String a : texto.split(",")) {
+                if (!a.isBlank()) {
+                    alergenos.add(a.trim());
+                }
+            }
+        }
+        empleado.sugerirProducto(nombre, precio, esBebida, caliente, alergenos);
         System.out.println("Sugerencia registrada. Queda pendiente de aprobación del administrador.");
     }
 
     private void verSugerencias() {
-        System.out.println("--- Pendientes ---");
-        if (empleado.getSugerenciasPendientes().isEmpty()) {
-            System.out.println("  (ninguna)");
+        if (empleado.getSugerencias().isEmpty()) {
+            System.out.println("Aún no has hecho sugerencias.");
+            return;
         }
-        for (String s : empleado.getSugerenciasPendientes()) {
-            System.out.println("  " + s);
-        }
-        System.out.println("--- Aprobadas ---");
-        if (empleado.getSugerenciasAprobadas().isEmpty()) {
-            System.out.println("  (ninguna)");
-        }
-        for (String s : empleado.getSugerenciasAprobadas()) {
+        for (SugerenciaProducto s : empleado.getSugerencias()) {
             System.out.println("  " + s);
         }
     }
 
-   
     // Tienda
 
     private void comprarEnTienda() {

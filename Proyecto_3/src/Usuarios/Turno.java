@@ -107,6 +107,14 @@ public class Turno{
 	public Empleado getEmpleado() {
 		return empleado;
 	}
+	
+	 public String toString() {
+        String texto = empleado.getLogin() + ": " + dia + " " + hora;
+        if (estaPendiente() && turnoNuevo != null) {
+            texto += " -> " + turnoNuevo.getDia() + " " + turnoNuevo.getHora() + " (PENDIENTE)";
+        }
+        return texto;
+    }
 }
 
 

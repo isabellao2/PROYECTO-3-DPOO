@@ -24,6 +24,7 @@ import Torneos.InscripcionTorneo;
 import Torneos.Modalidad;
 import Torneos.TipoTorneo;
 import Torneos.Torneo;
+import Usuarios.SugerenciaProducto;
 
 
 public class MenuAdministrador {
@@ -62,8 +63,9 @@ public class MenuAdministrador {
             System.out.println("17. Registrar un encuentro de un torneo");
             System.out.println("18. Finalizar un torneo");
             System.out.println("19. Ver historial de un torneo");
+            System.out.println("20. Revisar sugerencias de productos");
             System.out.println("0. Salir");
-            opcion = entrada.leerEntero("Opción: ", 0, 19);
+            opcion = entrada.leerEntero("Opción: ", 0, 20);
 
             try {
                 if (opcion == 1) {
@@ -104,6 +106,12 @@ public class MenuAdministrador {
                     finalizarTorneo();
                 } else if (opcion == 19) {
                     verHistorialTorneo();
+                } else if (opcion == 20) {
+                    revisarSugerencias(); 
+                } else if (opcion == 0) {
+                    System.out.println("Saliendo del menú de administrador...");
+                } else {
+                    System.out.println("Opción inválida.");
                 }
             } catch (RuntimeException e) {
                 System.out.println("No se pudo completar: " + e.getMessage());
@@ -563,5 +571,24 @@ public class MenuAdministrador {
         } else if (torneo.getEquipoGanador() != null) {
             System.out.println("Ganador: " + torneo.getEquipoGanador().getNombre());
         }
+    }
+        private void revisarSugerencias() {
+        List<SugerenciaProducto> pendientes = admin.consultarSugerenciasPendientes();
+        if (pendientes.isEmpty()) {
+            System.out.println("No hay sugerencias pendientes.");
+            return;
+        }
+        for (int i = 0; i < pendientes.size(); i++) {
+            SugerenciaProducto s = pendientes.get(i);
+            System.out.println((i + 1) + ". " + s + " (sugerida por " + s.getEmpleado().getLogin() + ")");
+        }
+        int eleccion = entrada.leerEntero("Número de sugerencia (0 para cancelar): ", 0, pendientes.size());
+        if (eleccion == 0) {
+            return;
+        }
+        SugerenciaProducto elegida = pendientes.get(eleccion - 1);
+        boolean aprobar = entrada.leerSiNo("¿Aprobar? (No = rechazar)");
+        admin.gestionarSugerencia(elegida, aprobar);
+        System.out.println(aprobar ? "Aprobada: el producto ya está en la cafetería." : "Sugerencia rechazada.");
     }
 }

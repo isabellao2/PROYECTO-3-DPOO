@@ -62,6 +62,29 @@ public class DisciplinaIndividual {
         inscripciones.add(ins);
     }
 
+      public boolean esDeLosMejores(Socio s) {
+        if (s == null || !estaInscrito(s)) {
+            return false;
+        }
+        int miElo = eloDe(s);
+        int conMasElo = 0;
+        for (InscripcionIndividual ins : inscripciones) {
+            if (eloDe(ins.getSocio()) > miElo) {
+                conMasElo++;
+            }
+        }
+        int tamanoTop = (inscripciones.size() + 4) / 5;   // 20%, mínimo 1
+        return conMasElo < tamanoTop;
+    }
+
+    private int eloDe(Socio s) {
+        try {
+            return s.obtenerRanking(this).getElo();
+        } catch (ClubException e) {
+            return 0;
+        }
+    }
+
     public boolean estaInscrito(Socio s) {
         return getInscripcion(s) != null;
     }

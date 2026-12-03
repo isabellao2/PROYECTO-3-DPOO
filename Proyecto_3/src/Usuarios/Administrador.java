@@ -18,7 +18,9 @@ import Entrenamiento.SesionesEntrenamiento;
 import Excepciones.ClubException;
 import Partidos.Partido;
 import TiendaCafeteria.Articulo;
+import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Cafeteria;
+import TiendaCafeteria.Snack;
 import TiendaCafeteria.TiendaDeportiva;
 import TiendaCafeteria.Venta;
 import Torneos.Modalidad;
@@ -260,11 +262,41 @@ public class Administrador extends Usuario {
 
     //Sugerencias (HU-02)
 
-    public void gestionarSugerencia(Empleado empleado, String sugerencia, boolean aprobar) throws ClubException {
-        if (empleado == null) {
-            throw new ClubException("Elige el empleado que hizo la sugerencia.");
+      public void gestionarSugerencia(SugerenciaProducto sugerencia, boolean aprobar) throws ClubException {
+        if (sugerencia == null) {
+            throw new ClubException("Elige la sugerencia que quieres revisar.");
         }
-        empleado.resolverSugerencia(sugerencia, aprobar);
+        if (sugerencia.getEstado() != SugerenciaProducto.Estado.PENDIENTE) {
+            throw new ClubException("Esa sugerencia ya fue resuelta.");
+        }
+        if (!aprobar) {
+            sugerencia.marcarRechazada();
+            return;
+        }
+        Cafeteria cafeteria = clubConectado().getCafeteria();
+        if (cafeteria == null) {
+            throw new ClubException("El club no tiene cafetería para agregar el producto.");
+        }
+        if (sugerencia.esBebida()) {
+            cafeteria.agregarBebida(new Bebida(sugerencia.getNombre(), sugerencia.getPrecio(),
+                    sugerencia.esCaliente()));
+        } else {
+            Snack snack = new Snack(sugerencia.getNombre(), sugerencia.getPrecio());
+            for (String a : sugerencia.getAlergenos()) {
+                snack.agregarAlergeno(a);
+            }
+            cafeteria.agregarSnack(snack);
+        }
+        sugerencia.marcarAprobada();
+    }
+
+    // Todas las sugerencias que esperan respuesta, de todos los empleados
+    public List<SugerenciaProducto> consultarSugerenciasPendientes() {
+        List<SugerenciaProducto> resultado = new ArrayList<>();
+        for (Empleado e : clubConectado().getEmpleados()) {
+            resultado.addAll(e.getSugerenciasPendientes());
+        }
+        return resultado;
     }
 
     //Reportes de ventas (RF17)

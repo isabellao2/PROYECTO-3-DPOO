@@ -9,8 +9,6 @@ import DeporteConjunto.DeporteConjunto;
 
 public class PartidoInterno extends Partido {
 
-	// atributos
-    
     // Constructor 
     public PartidoInterno(Date fecha, DeporteConjunto deporte, List<Equipo> equiposParticipantes) { 
     	super(fecha, deporte);

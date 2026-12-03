@@ -144,8 +144,13 @@ public class Socio extends Usuario {
 
    public PartidoPractica programarPartidoPractica(Socio rival, DisciplinaIndividual d, Instalacion i,
            LocalDateTime inicio, LocalDateTime fin) throws ClubException {
-       if (d == null || !d.estaInscrito(this)) {
+          if (d == null || !d.estaInscrito(this)) {
            throw new ClubException("Primero debes inscribirte en la disciplina para programar una práctica.");
+       }
+       String tipoInst = i.getTipo().toLowerCase();
+       if (tipoInst.contains("padel") || tipoInst.contains("pádel")) {
+           throw new ClubException("El pádel se juega en dobles con 4 jugadores. "
+                   + "Reserva la cancha desde la opción de reservas, no como partido de práctica.");
        }
         reservarInstalacion(i, inicio, fin, 2, "SENCILLOS");
        PartidoPractica partido = new PartidoPractica(d, this, rival, inicio.toLocalDate()); // cambio 

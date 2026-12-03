@@ -75,20 +75,27 @@ public class Instalacion {
     }
 
     public boolean aceptaModalidad(String modalidad, int numeroJugadores) {
-        if (modalidad == null || numeroJugadores <= 0 || numeroJugadores > capacidad) {
+      if (modalidad == null || numeroJugadores <= 0 || numeroJugadores > capacidad) {
             return false;
         }
         String m = modalidad.trim().toUpperCase();
+        String t = tipo.toLowerCase();
+        boolean esPadel = t.contains("padel") || t.contains("pádel");
+
+        if (esPadel) {
+            // El pádel solo se juega en dobles, con 4 jugadores
+            return m.equals("DOBLES") && numeroJugadores == 4;
+        }
         if (m.equals("SENCILLOS")) {
-            return numeroJugadores <= 2;
+            return numeroJugadores == 2;
         }
         if (m.equals("DOBLES")) {
-            return numeroJugadores <= 4;
+            return numeroJugadores == 4;
         }
         return false;
     }
-
-    //Nuevo metodo
+    
+ 
    public boolean restringeBebidaCaliente() {
     String t = tipo.toLowerCase();
     if (t.contains("padel") || t.contains("pádel")) {

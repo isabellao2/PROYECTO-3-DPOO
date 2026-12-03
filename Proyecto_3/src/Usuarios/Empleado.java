@@ -13,17 +13,14 @@ public abstract class Empleado extends Usuario{
     public static final double descuento_empleado= 0.15;
 
     private final String codigoDescuento;
-    private final List<Turno> turnos;
-    private final List<String> sugerenciasPendientes;
-    private final List<String> sugerenciasAprobadas;
-    
+    private final List<Turno> turnos;    
+    private final List<SugerenciaProducto> sugerencias;
     
 	public Empleado(String login, String contraseña, String codigoDescuento)throws ClubException {
 		super(login, contraseña);
 		this.codigoDescuento = codigoDescuento;
 		this.turnos = new ArrayList<>();
-		this.sugerenciasPendientes = new ArrayList<>();
-		this.sugerenciasAprobadas = new ArrayList<>();
+		this.sugerencias = new ArrayList<>();
 	}
     
     public boolean esCodigoEmpleado (String codigo) {
@@ -76,23 +73,25 @@ public abstract class Empleado extends Usuario{
         actual.solicitarCambio(nuevo);
     }
 
-    public String sugerirProducto(String descripcion) throws ClubException {
-        if (descripcion == null || descripcion.isBlank()) {
-            throw new ClubException("qué producto te gustaría sugerir para poder registrarlo.");
-        }
-        String limpia = descripcion.trim();
-        sugerenciasPendientes.add(limpia);
-        return limpia;
+    public SugerenciaProducto sugerirProducto(String nombre, double precio, boolean esBebida,
+            boolean caliente, List<String> alergenos) throws ClubException {
+        SugerenciaProducto s = new SugerenciaProducto(this, nombre, precio, esBebida, caliente, alergenos);
+        sugerencias.add(s);
+        return s;
     }
-    
-    void resolverSugerencia(String sugerencia, boolean aprobar) throws ClubException {
-        if (sugerencia == null || !sugerenciasPendientes.contains(sugerencia.trim())) {
-            throw new ClubException("No encontramos esa sugerencia entre las pendientes de " + getLogin() + ".");
+
+    public List<SugerenciaProducto> getSugerencias() {
+        return Collections.unmodifiableList(sugerencias);
+    }
+
+    public List<SugerenciaProducto> getSugerenciasPendientes() {
+        List<SugerenciaProducto> resultado = new ArrayList<>();
+        for (SugerenciaProducto s : sugerencias) {
+            if (s.getEstado() == SugerenciaProducto.Estado.PENDIENTE) {
+                resultado.add(s);
+            }
         }
-        sugerenciasPendientes.remove(sugerencia.trim());
-        if (aprobar) {
-            sugerenciasAprobadas.add(sugerencia.trim());
-        }
+        return resultado;
     }
     
     
@@ -112,14 +111,7 @@ public abstract class Empleado extends Usuario{
         return Collections.unmodifiableList(turnos);
     }
 
-    public List<String> getSugerenciasPendientes() {
-        return Collections.unmodifiableList(sugerenciasPendientes);
-    }
-
-    public List<String> getSugerenciasAprobadas() {
-        return Collections.unmodifiableList(sugerenciasAprobadas);
-    }
-
+    
 
 
 }
