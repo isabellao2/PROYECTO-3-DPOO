@@ -497,7 +497,28 @@ private void repartirPremios (List <Usuario> ganadores) throws ClubException {
             }
         }}
     
-
+// tabla para saber las posiciones 
+public List<PosicionesTorneo> getPosiciones() {
+        List<PosicionesTorneo> tabla = new ArrayList<>();
+        for (InscripcionTorneo i : inscripciones) {
+            PosicionesTorneo p = new PosicionesTorneo(i);
+            for (EncuentroTorneo e : encuentros) {
+                if (!e.isJugado()) {
+                    continue;
+                }
+                if (e.getuno() == i) {
+                    p.registrar(e.getPuntos1(), e.getPuntos2());
+                } else if (e.getdos() == i) {
+                    p.registrar(e.getPuntos2(), e.getPuntos1());
+                }
+            }
+            tabla.add(p);
+        }
+        tabla.sort((a, b) -> a.getPuntos() != b.getPuntos()
+                ? Integer.compare(b.getPuntos(), a.getPuntos())
+                : Integer.compare(b.getDiferencia(), a.getDiferencia()));
+        return tabla;
+    }
 
 
 
