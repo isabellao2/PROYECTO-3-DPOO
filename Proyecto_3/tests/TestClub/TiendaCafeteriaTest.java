@@ -1,5 +1,3 @@
-package TiendaCafeteria;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -15,17 +13,16 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import Torneos.BonoDescuento;
-import Usuarios.Entrenador;
-import Usuarios.Empleado;
-import Usuarios.Socio;
-import TiendaCafeteria.Bebida;
-import TiendaCafeteria.Snack;
 import TiendaCafeteria.Articulo;
-import TiendaCafeteria.Venta;
+import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Cafeteria;
+import TiendaCafeteria.Snack;
 import TiendaCafeteria.TiendaDeportiva;
-
+import TiendaCafeteria.Venta;
+import Torneos.BonoDescuento;
+import Usuarios.Empleado;
+import Usuarios.Entrenador;
+import Usuarios.Socio;
 
 class TiendaCafeteriaTest {
 
@@ -81,7 +78,7 @@ class TiendaCafeteriaTest {
 
     @Test
     void laCompraEnTiendaPagaIvaDel19PorCiento() {
-        Venta v = tienda.vender(socio, carrito(balon, 1), null, 0, empleados);
+        Venta v = tienda.vender(socio, carrito(balon, 1), null, 0, empleados, );
         assertEquals(100000, v.getValor(), DELTA);
         assertEquals(19000, v.getImpuesto(), DELTA);
         assertEquals(119000, v.calcularTotal(), DELTA);
@@ -91,7 +88,7 @@ class TiendaCafeteriaTest {
 
     @Test
     void laVentaDescuentaInventarioYSumaPuntosAlComprador() {
-        tienda.vender(socio, carrito(balon, 3), null, 0, empleados);
+        tienda.vender(socio, carrito(balon, 3), null, 0, empleados, );
         assertEquals(7, balon.getCantidadDisponible());
         assertEquals(357, socio.getPuntosFidelidad()); 
         assertEquals(1, socio.getHistorialCompras().size());
@@ -102,7 +99,7 @@ class TiendaCafeteriaTest {
         Map<Articulo, Integer> c = new LinkedHashMap<>();
         c.put(balon, 1);
         c.put(camiseta, 2);
-        Venta v = tienda.vender(socio, c, null, 0, empleados);
+        Venta v = tienda.vender(socio, c, null, 0, empleados, );
         assertEquals(200000, v.getValor(), DELTA);
     }
 
@@ -110,22 +107,22 @@ class TiendaCafeteriaTest {
 
     @Test
     void elCodigoDeUnEmpleadoDa8PorCientoAUnSocioY15AOtroEmpleado() {
-        Venta deSocio = tienda.vender(socio, carrito(balon, 1), "COACH1", 0, empleados);
+        Venta deSocio = tienda.vender(socio, carrito(balon, 1), "COACH1", 0, empleados, );
         assertEquals(8000, deSocio.getDescuento(), DELTA);
         Entrenador otro = new Entrenador("otro", "x", "COACH2");
-        Venta deEmpleado = tienda.vender(otro, carrito(balon, 1), "COACH1", 0, empleados);
+        Venta deEmpleado = tienda.vender(otro, carrito(balon, 1), "COACH1", 0, empleados, );
         assertEquals(15000, deEmpleado.getDescuento(), DELTA);
     }
 
     @Test
     void elIvaSeCobraSobreElValorYaDescontado() {
-        Venta v = tienda.vender(socio, carrito(balon, 1), "COACH1", 0, empleados);
+        Venta v = tienda.vender(socio, carrito(balon, 1), "COACH1", 0, empleados, );
         assertEquals((100000 - 8000) * 0.19, v.getImpuesto(), DELTA);
     }
 
     @Test
     void rechazaUnCodigoQueNoExiste() {
-        assertThrows(IllegalArgumentException.class, () -> tienda.vender(socio, carrito(balon, 1), "FALSO", 0, empleados));
+        assertThrows(IllegalArgumentException.class, () -> tienda.vender(socio, carrito(balon, 1), "FALSO", 0, empleados, ));
         assertEquals(10, balon.getCantidadDisponible());
     }
 
@@ -251,7 +248,6 @@ class TiendaCafeteriaTest {
     void BonoDaVeintePorCientoYSeConsume() {
         BonoDescuento bono = new BonoDescuento("Copa", BonoDescuento.PORCENTAJE_DEFECTO);
         socio.agregarBonoDescuento(bono);
-        // Pasamos 'bono' y 'LocalDate.now()' en lugar de 'true'
         Venta v = tienda.vender(socio, carrito(balon, 1), null, 0, bono, empleados, LocalDate.now());
         assertEquals(20000, v.getDescuento(), DELTA);
         assertEquals((100000 - 20000) * 1.19, v.calcularTotal(), DELTA);
@@ -272,7 +268,6 @@ class TiendaCafeteriaTest {
 
     @Test
     void sinBonoNoSePuedeUsarUno() {
-        // Si no tiene bono, pasamos null
         assertThrows(IllegalArgumentException.class, () -> tienda.vender(socio, carrito(balon, 1), null, 0, null, empleados, LocalDate.now()));
     }
 
@@ -282,6 +277,7 @@ class TiendaCafeteriaTest {
         socio.agregarBonoDescuento(bono);
         assertThrows(IllegalArgumentException.class, () -> tienda.vender(socio, carrito(balon, 99), null, 0, bono, empleados, LocalDate.now()));
         assertFalse(bono.isUsado());
-    }
+    }}
+
     
-}
+
