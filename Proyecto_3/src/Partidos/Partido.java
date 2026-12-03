@@ -100,7 +100,7 @@ public abstract class Partido {
     }
 
     public EstadisticaPartido obtenerEstadistica(Socio socio) {
-    	 /**Devuelve null si el jugador no tiene estadística */
+    	 
     	for (EstadisticaPartido estadistica : estadisticas) {
             if (estadistica.getSocio().equals(socio)) 
    
