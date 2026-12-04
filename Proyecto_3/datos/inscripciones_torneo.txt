@@ -1,17 +1,17 @@
 # torneo;participante;pareja;equipo;tipoCupo;tarifaPagada ( - si no aplica)
-Mini Mundialito Mayores;-;-;Águilas;REGULAR;200000.0
-Mini Mundialito Mayores;-;-;Búhos;PREFERENCIAL;200000.0
-Copa Recreativa Sub-15;-;-;Cóndores;REGULAR;0.0
-Abierto de Tenis Intermedio;juan;-;-;PREFERENCIAL;50000.0
-Abierto de Tenis Intermedio;maria;-;-;PREFERENCIAL;50000.0
-Abierto de Tenis Intermedio;hernan;-;-;REGULAR;50000.0
-Abierto de Tenis Intermedio;ecastro;-;-;REGULAR;0.0
-Dobles de Pádel Avanzado;nuevo;pedro;-;REGULAR;0.0
-Torneo Tenis de Mesa Intermedio;gustavo;-;-;REGULAR;30000.0
-Torneo Tenis de Mesa Intermedio;ana;-;-;REGULAR;30000.0
-Torneo Tenis de Mesa Intermedio;ian;-;-;REGULAR;30000.0
-Torneo Tenis de Mesa Intermedio;marcos;-;-;REGULAR;30000.0
-Ping Pong Abierto;kevin;-;-;REGULAR;0.0
-Ping Pong Abierto;yesica;-;-;REGULAR;0.0
-Ping Pong Abierto;rosa;-;-;REGULAR;0.0
-Ping Pong Abierto;luz;-;-;REGULAR;0.0
+Mini Mundialito Mayores;-;-;Águilas;regular;200000.0
+Mini Mundialito Mayores;-;-;Búhos;preferencial;200000.0
+Copa Recreativa Sub-15;-;-;Cóndores;regular;0.0
+Abierto de Tenis Intermedio;juan;-;-;preferencial;50000.0
+Abierto de Tenis Intermedio;maria;-;-;preferencial;50000.0
+Abierto de Tenis Intermedio;hernan;-;-;regular;50000.0
+Abierto de Tenis Intermedio;ecastro;-;-;regular;0.0
+Dobles de Pádel Avanzado;nuevo;pedro;-;regular;0.0
+Torneo Tenis de Mesa Intermedio;gustavo;-;-;regular;30000.0
+Torneo Tenis de Mesa Intermedio;ana;-;-;regular;30000.0
+Torneo Tenis de Mesa Intermedio;ian;-;-;regular;30000.0
+Torneo Tenis de Mesa Intermedio;marcos;-;-;regular;30000.0
+Ping Pong Abierto;kevin;-;-;regular;0.0
+Ping Pong Abierto;yesica;-;-;regular;0.0
+Ping Pong Abierto;rosa;-;-;regular;0.0
+Ping Pong Abierto;luz;-;-;regular;0.0

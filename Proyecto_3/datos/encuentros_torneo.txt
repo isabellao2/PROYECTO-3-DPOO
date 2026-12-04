@@ -1,0 +1,1 @@
+# torneo;numero;participante1;participante2;jugado;puntos1;puntos2

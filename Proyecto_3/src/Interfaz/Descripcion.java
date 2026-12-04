@@ -16,6 +16,11 @@ import TiendaCafeteria.Venta;
 import Torneos.Torneo;
 import Usuarios.Socio;
 import Usuarios.Turno;
+import DeporteConjunto.Equipo;
+import DeporteIndividual.Reserva;
+import Partidos.Partido;
+import Partidos.PartidoCompetencia;
+import Partidos.PartidoInterno;
 
 // solo transofrma datos del proyecto a texto o formato util para la interfaz
 public final class Descripcion {
@@ -79,4 +84,34 @@ public final class Descripcion {
             sb.append("   - ").append(j.getLogin()).append(": ").append(estado).append('\n');
         }
         return sb.toString();
-    }}
+    }
+        
+    // toma la info de un partido y la vuelve un string util para la interfaz
+    public static String partido(Partido p) {
+        String fecha = new SimpleDateFormat("yyyy-MM-dd").format(p.getFecha());
+        String marcador = p.getMarcadorLocal() + " - " + p.getMarcadorVisitante();
+        String encuentro;
+        if (p instanceof PartidoInterno && ((PartidoInterno) p).getEquiposParticipantes().size() >= 2) {
+            List<Equipo> eq = ((PartidoInterno) p).getEquiposParticipantes();
+            encuentro = eq.get(0).getNombre() + "  " + marcador + "  " + eq.get(1).getNombre() + " (interno)";
+        } else if (p instanceof PartidoCompetencia) {
+            encuentro = marcador + " vs " + ((PartidoCompetencia) p).getInstitucionRival() + " (competencia)";
+        } else {
+            encuentro = marcador;
+        }
+        return fecha + " | " + p.getDeporte().getNombre() + " | " + encuentro
+                + " | jugadores: " + p.getParticipantes().size();
+    }
+
+    // toma la info de una reserva y la vuelve un string util para la interfaz
+    public static String reserva(Reserva r) {
+        return r.getInicio() + " a " + r.getFin().toLocalTime() + " | " + r.getInstalacion().getNombre()
+                + " | " + (r.getSocio() == null ? "-" : r.getSocio().getLogin())
+                + " | " + r.getModalidad() + ", " + r.getNumeroJugadores() + " jugadores";
+    }
+
+    public static String pesos(double valor) {
+    return "$" + java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("es-CO"))
+            .format(Math.round(valor));
+}
+}
