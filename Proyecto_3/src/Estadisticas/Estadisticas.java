@@ -188,7 +188,7 @@ public class Estadisticas {
         }
         return porcentajes;
     }
-}
+
 
 // codigo para hacer el analisis de asistencia con rendimiento 
 
@@ -224,4 +224,5 @@ public Map<String, double[]> asistenciaVsRendimiento(Equipo equipo, String estad
         }
     }
     return datos;
+}
 }
