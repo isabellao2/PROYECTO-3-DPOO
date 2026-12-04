@@ -4,7 +4,7 @@ import java.util.Map;
 import javax.swing.JPanel;
 
 import Estadisticas.Estadisticas;
-
+// esta grafica nos muestra las anotaciones positivas y negativas de los partidos 
 public class PanelAnotaciones extends JPanel {
 
     private static final long serialVersionUID = 1L;
