@@ -1,6 +1,7 @@
 package Entrenamiento;
 
 import Excepciones.ClubException;
+import TiendaCafeteria.Articulo;
 import DeporteIndividual.Instalacion;
 import Usuarios.Entrenador;
 import Usuarios.Socio;
@@ -105,4 +106,9 @@ public List<Asistencia> getAsistencias() {
     public List<Socio> getJugConvocados() {
         return Collections.unmodifiableList(jugConvocados);
     }
+
+
+	public Instalacion getInstalacion() {
+		return instalacion;
+	}
 }
