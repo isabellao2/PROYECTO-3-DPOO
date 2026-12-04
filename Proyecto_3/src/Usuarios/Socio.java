@@ -152,8 +152,8 @@ public class Socio extends Usuario {
            throw new ClubException("El pádel se juega en dobles con 4 jugadores. "
                    + "Reserva la cancha desde la opción de reservas, no como partido de práctica.");
        }
-        reservarInstalacion(i, inicio, fin, 2, "SENCILLOS");
-       PartidoPractica partido = new PartidoPractica(d, this, rival, inicio.toLocalDate()); // cambio 
+        PartidoPractica partido = new PartidoPractica(d, this, rival, inicio.toLocalDate());
+       reservarInstalacion(i, inicio, fin, 2, "SENCILLOS");
        partidosPractica.add(partido);
        return partido;
    }

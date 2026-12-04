@@ -252,7 +252,7 @@ class DeporteIndividualTest {
         ana.reservarInstalacion(t1, hora(10, 0), hora(11, 0), 2, "SENCILLOS");
 
         assertThrows(ClubException.class,
-                () -> ana.reservarInstalacion(p1, hora(10, 30), hora(11, 30), 2, "SENCILLOS"));
+                  () -> ana.reservarInstalacion(p1, hora(10, 30), hora(11, 30), 4, "DOBLES"));
         assertEquals(1, ana.getReservas().size());
     }
 
@@ -262,7 +262,7 @@ class DeporteIndividualTest {
         ana.registrarBebidaCaliente(hora(9, 50));
 
         assertThrows(ClubException.class,
-                () -> ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 2, "SENCILLOS"));
+              () -> ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 4, "DOBLES"));
         assertTrue(ana.getReservas().isEmpty());
     }
 
@@ -273,13 +273,13 @@ class DeporteIndividualTest {
         assertEquals(1, ana.getReservas().size());
 
         ana.registrarBebidaCaliente(hora(11, 0));   
-        ana.reservarInstalacion(p1, hora(12, 0), hora(13, 0), 2, "SENCILLOS");
+        ana.reservarInstalacion(p1, hora(12, 0), hora(13, 0), 4, "DOBLES");
         assertEquals(2, ana.getReservas().size());
     }
 
     @Test
     void bebidaCaliente_estarJugandoOAPuntoDeEmpezarEnPadelRestringe() {
-        ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 2, "SENCILLOS");
+        ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 4, "DOBLES");
 
         assertTrue(ana.estaEnInstalacionRestringida(hora(10, 30)));
         assertTrue(ana.estaEnInstalacionRestringida(hora(9, 45)));
@@ -324,5 +324,21 @@ class DeporteIndividualTest {
 
         assertEquals(1015, bruno.obtenerRanking(tenis).getElo());
         assertEquals(985, ana.obtenerRanking(tenis).getElo());
+    }
+    @Test
+    void padelSoloAceptaDoblesConCuatroJugadores() {
+        assertTrue(p1.aceptaModalidad("DOBLES", 4));
+        assertFalse(p1.aceptaModalidad("DOBLES", 2));
+        assertFalse(p1.aceptaModalidad("SENCILLOS", 2));
+    }
+
+    @Test
+    void practicaEnPadelSeRechazaYNoQuedaReserva() {
+        Socio ines = new Socio("ines", "1234", 20);
+        ines.inscribirseEnDisciplina(padel, "Principiante");
+
+        assertThrows(ClubException.class,
+                () -> ana.programarPartidoPractica(ines, padel, p1, hora(10, 0), hora(11, 0)));
+        assertTrue(ana.getReservas().isEmpty());
     }
 }
