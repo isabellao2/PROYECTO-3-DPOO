@@ -87,8 +87,8 @@ public class PartidoPractica {
             throw new ClubException("El ganador debe ser uno de los dos jugadores del partido.");
         }
         Socio perdedor = jugadores.get(0) == ganador ? jugadores.get(1) : jugadores.get(0);
-        ganador.obtenerRanking(disciplina).actualizar(true);
-        perdedor.obtenerRanking(disciplina).actualizar(false);
+        ganador.obtenerRanking(disciplina).actualizar(true, fecha);
+        perdedor.obtenerRanking(disciplina).actualizar(false, fecha);
         jugado = true;
     }
 
