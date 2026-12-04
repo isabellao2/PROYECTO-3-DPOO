@@ -67,23 +67,29 @@ public class Estadisticas {
         }
         this.club = club;
     }
-  public Map<String, Integer> resultadosEquipo(Equipo equipo) {
+
+    public Map<String, Integer> resultadosEquipo(Equipo equipo) {
+        return resultadosEquipo(equipo, null, TipoPartido.TODOS, null, null);
+    }
+
+    public Map<String, Integer> resultadosEquipo(Equipo equipo, Socio jugador, TipoPartido tipo,
+            LocalDate desde, LocalDate hasta) {
         Map<String, Integer> resultados = new LinkedHashMap<>();
         resultados.put(VICTORIAS, 0);
         resultados.put(DERROTAS, 0);
         resultados.put(EMPATES, 0);
-
         if (equipo == null) {
             return resultados;
         }
-
         for (Partido partido : club.getPartidos()) {
-            if (!partido.participa(equipo)) {
-                continue; // este partido no es del equipo, lo saltamos
+            if (!partido.participa(equipo) || !pasaFiltros(partido, tipo, desde, hasta)) {
+                continue;
+            }
+            if (jugador != null && !jugo(partido, jugador)) {
+                continue;
             }
             int aFavor = partido.golesDe(equipo);
             int enContra = partido.golesContra(equipo);
-
             if (aFavor > enContra) {
                 resultados.merge(VICTORIAS, 1, Integer::sum);
             } else if (aFavor < enContra) {
@@ -93,6 +99,30 @@ public class Estadisticas {
             }
         }
         return resultados;
+    }
+
+    private boolean pasaFiltros(Partido partido, TipoPartido tipo, LocalDate desde, LocalDate hasta) {
+        if (tipo == TipoPartido.INTERNO && !(partido instanceof PartidoInterno)) {
+            return false;
+        }
+        if (tipo == TipoPartido.COMPETENCIA && !(partido instanceof PartidoCompetencia)) {
+            return false;
+        }
+        LocalDate fecha = LocalDate.parse(new java.text.SimpleDateFormat("yyyy-MM-dd").format(partido.getFecha()));
+        return enRango(fecha, desde, hasta);
+    }
+
+    private boolean enRango(LocalDate fecha, LocalDate desde, LocalDate hasta) {
+        return (desde == null || !fecha.isBefore(desde)) && (hasta == null || !fecha.isAfter(hasta));
+    }
+
+    private boolean jugo(Partido partido, Socio jugador) {
+        for (EstadisticaPartido e : partido.getEstadisticas()) {
+            if (e.getSocio().getLogin().equals(jugador.getLogin())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<Equipo> getEquipos() {
@@ -117,22 +147,29 @@ public class Estadisticas {
         return new ArrayList<>();
     }
 
-    public Map<String, Integer> estadisticaPorJugador(Equipo equipo, String estadistica) {
+     public Map<String, Integer> estadisticaPorJugador(Equipo equipo, String estadistica) {
+        return estadisticaPorJugador(equipo, estadistica, null, TipoPartido.TODOS, null, null);
+    }
+
+    /** Total de la estadística por jugador, solo en los partidos que pasan los filtros. jugador != null: solo él. */
+    public Map<String, Integer> estadisticaPorJugador(Equipo equipo, String estadistica, Socio jugador,
+            TipoPartido tipo, LocalDate desde, LocalDate hasta) {
         Map<String, Integer> totales = new LinkedHashMap<>();
         if (equipo == null || estadistica == null) {
             return totales;
         }
-       
-        for (Socio jugador : equipo.getJugadores()) {
-            totales.put(jugador.getLogin(), 0);
+        for (Socio s : equipo.getJugadores()) {
+            if (jugador == null || s.getLogin().equals(jugador.getLogin())) {
+                totales.put(s.getLogin(), 0);
+            }
         }
         for (Partido partido : club.getPartidos()) {
-            if (!partido.participa(equipo)) {
+            if (!partido.participa(equipo) || !pasaFiltros(partido, tipo, desde, hasta)) {
                 continue;
             }
             for (EstadisticaPartido e : partido.getEstadisticas()) {
                 String login = e.getSocio().getLogin();
-                if (totales.containsKey(login)) { 
+                if (totales.containsKey(login)) {
                     totales.merge(login, valorDe(e, estadistica), Integer::sum);
                 }
             }
@@ -161,30 +198,38 @@ public class Estadisticas {
 
     //LINEAS 
 
-      public Map<LocalDate, Double> asistenciaSemanalEquipo(Equipo equipo) {
-        
+    public Map<LocalDate, Double> asistenciaSemanalEquipo(Equipo equipo) {
+        return asistenciaSemanalEquipo(equipo, null, null, null);
+    }
+
+    public Map<LocalDate, Double> asistenciaSemanalEquipo(Equipo equipo, Socio jugador, LocalDate desde, LocalDate hasta) {
         Map<LocalDate, int[]> conteo = new TreeMap<>();
         if (equipo == null) {
             return new TreeMap<>();
         }
         for (SesionesEntrenamiento sesion : club.getSesiones()) {
-            LocalDate semana = sesion.getInicio().toLocalDate().with(DayOfWeek.MONDAY);
+            LocalDate dia = sesion.getInicio().toLocalDate();
+            if (!enRango(dia, desde, hasta)) {
+                continue;
+            }
+            LocalDate semana = dia.with(DayOfWeek.MONDAY);
             for (Asistencia a : sesion.getAsistencias()) {
                 if (!equipo.tieneJugador(a.getSocio())) {
-                    continue; 
+                    continue;
+                }
+                if (jugador != null && !a.getSocio().getLogin().equals(jugador.getLogin())) {
+                    continue;
                 }
                 int[] c = conteo.computeIfAbsent(semana, k -> new int[2]);
-                c[1]++;                                      
+                c[1]++;
                 if (Asistencia.asistio.equals(a.getEstado())) {
-                    c[0]++;                                 
+                    c[0]++;
                 }
             }
         }
         Map<LocalDate, Double> porcentajes = new TreeMap<>();
         for (Map.Entry<LocalDate, int[]> e : conteo.entrySet()) {
-            int asistieron = e.getValue()[0];
-            int registrados = e.getValue()[1];
-            porcentajes.put(e.getKey(), 100.0 * asistieron / registrados);
+            porcentajes.put(e.getKey(), 100.0 * e.getValue()[0] / e.getValue()[1]);
         }
         return porcentajes;
     }

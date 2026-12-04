@@ -8,6 +8,7 @@ import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.annotations.XYTextAnnotation;
+import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 
@@ -75,7 +76,8 @@ public class GraficaRendimiento extends JPanel {
         datos.values().forEach(v -> serie.add(v[0], v[1]));
 
         JFreeChart grafica = ChartFactory.createScatterPlot("Asistencia vs. rendimiento",
-                "Asistencia (%)", medida + " por partido", new XYSeriesCollection(serie));
+                "Asistencia (%)", medida + " por partido", new XYSeriesCollection(serie),
+                PlotOrientation.VERTICAL, false, true, false);
         EstiloGraficas.aplicarBase(grafica);
         grafica.getXYPlot().getDomainAxis().setRange(0, 110);
         grafica.getXYPlot().setNoDataMessage("No hay datos para estos filtros");

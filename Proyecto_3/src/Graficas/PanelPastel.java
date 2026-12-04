@@ -1,11 +1,8 @@
 package Graficas;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.util.Map;
 
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import org.jfree.chart.ChartFactory;
@@ -16,52 +13,38 @@ import org.jfree.data.general.DefaultPieDataset;
 import DeporteConjunto.Equipo;
 import Estadisticas.Estadisticas;
 import Interfaz.Actualizar;
-import Interfaz.Opciones;
 
 /**
  * Gráfica de pastel: Victorias / Derrotas / Empates de un equipo.
- * Es un JPanel para poder meterlo después en la ventana del administrador.
+ * Filtros: equipo, jugador (solo los partidos que jugó), tipo de partido y rango de fechas.
  */
 public class PanelPastel extends JPanel implements Actualizar {
 
     private static final long serialVersionUID = 1L;
 
     private final Estadisticas estadisticas;
-    private final JComboBox<Opciones> comboEquipos = new JComboBox<>();
+    private final FiltrosGrafica filtros;
     private final JPanel zonaGrafica = new JPanel(new BorderLayout());
 
     public PanelPastel(Estadisticas estadisticas) {
         this.estadisticas = estadisticas;
+        this.filtros = new FiltrosGrafica(estadisticas, true);
         setLayout(new BorderLayout());
-
-        
-        for (Opciones opcion : Opciones.de(estadisticas.getEquipos(), Equipo::getNombre)) {
-            comboEquipos.addItem(opcion);
-        }
-        JPanel filtros = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filtros.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        filtros.setBackground(EstiloGraficas.FONDO);
-        filtros.add(new JLabel("Equipo:"));
-        filtros.add(comboEquipos);
-
+        setBackground(EstiloGraficas.FONDO);
+        zonaGrafica.setBackground(EstiloGraficas.FONDO);
         add(filtros, BorderLayout.NORTH);
         add(zonaGrafica, BorderLayout.CENTER);
 
-        setBackground(EstiloGraficas.FONDO);
-        zonaGrafica.setBackground(EstiloGraficas.FONDO);
-        comboEquipos.addActionListener(e -> actualizar());
-
-        actualizar(); 
+        filtros.alCambiar(this::actualizar);
+        actualizar();
     }
 
     @Override
     public void actualizar() {
-  
-        Opciones elegida = (Opciones) comboEquipos.getSelectedItem();
-        Equipo equipo = (elegida == null) ? null : (Equipo) elegida.getValor();
-
-    
-        Map<String, Integer> datos = estadisticas.resultadosEquipo(equipo);
+        filtros.limpiarError();
+        Equipo equipo = filtros.getEquipo();
+        Map<String, Integer> datos = estadisticas.resultadosEquipo(equipo, filtros.getJugador(),
+                filtros.getTipo(), filtros.getDesde(), filtros.getHasta());
 
         DefaultPieDataset dataset = new DefaultPieDataset();
         for (Map.Entry<String, Integer> d : datos.entrySet()) {
@@ -70,14 +53,14 @@ public class PanelPastel extends JPanel implements Actualizar {
             }
         }
 
-     
-        String titulo = "Resultados de " + (equipo == null ? "-" : equipo.getNombre());
+        String titulo = "Resultados de " + (equipo == null ? "-" : equipo.getNombre()) + filtros.descripcion();
         JFreeChart grafica = ChartFactory.createPieChart(titulo, dataset, true, true, false);
         EstiloGraficas.estilizarPastel(grafica);
-       
+        grafica.getPlot().setNoDataMessage("No hay partidos con estos filtros");
+
         zonaGrafica.removeAll();
         zonaGrafica.add(new ChartPanel(grafica), BorderLayout.CENTER);
         zonaGrafica.revalidate();
         zonaGrafica.repaint();
     }
-}   
+}

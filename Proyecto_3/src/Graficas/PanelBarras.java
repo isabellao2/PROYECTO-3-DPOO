@@ -1,10 +1,8 @@
 package Graficas;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.util.Map;
 
-import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -18,76 +16,68 @@ import org.jfree.data.category.DefaultCategoryDataset;
 import DeporteConjunto.Equipo;
 import Estadisticas.Estadisticas;
 import Interfaz.Actualizar;
-import Interfaz.Opciones;
 
-
+/**
+ * Barras: una estadística (goles, puntos, aces...) comparada entre los jugadores de un equipo.
+ * Filtros: equipo, estadística, jugador, tipo de partido y rango de fechas.
+ */
 public class PanelBarras extends JPanel implements Actualizar {
 
     private static final long serialVersionUID = 1L;
 
     private final Estadisticas estadisticas;
-    private final JComboBox<Opciones> comboEquipos = new JComboBox<>();
+    private final FiltrosGrafica filtros;
     private final JComboBox<String> comboEstadistica = new JComboBox<>();
     private final JPanel zonaGrafica = new JPanel(new BorderLayout());
-    private boolean cargandoCombo = false;
+    private Equipo equipoCargado;
+    private boolean cargandoCombo;
 
     public PanelBarras(Estadisticas estadisticas) {
         this.estadisticas = estadisticas;
+        this.filtros = new FiltrosGrafica(estadisticas, true);
         setLayout(new BorderLayout());
-
-        for (Opciones opcion : Opciones.de(estadisticas.getEquipos(), Equipo::getNombre)) {
-            comboEquipos.addItem(opcion);
-        }
-
-        JPanel filtros = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filtros.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        filtros.setBackground(EstiloGraficas.FONDO);
-        filtros.add(new JLabel("Equipo:"));
-        filtros.add(comboEquipos);
-        filtros.add(new JLabel("   Estadística:"));
-        filtros.add(comboEstadistica);
-
-        add(filtros, BorderLayout.NORTH);
-        add(zonaGrafica, BorderLayout.CENTER);
         setBackground(EstiloGraficas.FONDO);
         zonaGrafica.setBackground(EstiloGraficas.FONDO);
 
-    
-        comboEquipos.addActionListener(e -> {
-            cargarEstadisticas();
-            actualizar();
-        });
+      
+        filtros.add(new JLabel("  Estadística:"), 2);
+        filtros.add(comboEstadistica, 3);
+        add(filtros, BorderLayout.NORTH);
+        add(zonaGrafica, BorderLayout.CENTER);
+
+        filtros.alCambiar(this::actualizar);
         comboEstadistica.addActionListener(e -> {
             if (!cargandoCombo) {
                 actualizar();
             }
         });
-
-        cargarEstadisticas();
         actualizar();
-    }
-
-    private Equipo equipoElegido() {
-        Opciones elegida = (Opciones) comboEquipos.getSelectedItem();
-        return (elegida == null) ? null : (Equipo) elegida.getValor();
     }
 
    
     private void cargarEstadisticas() {
+        Equipo equipo = filtros.getEquipo();
+        if (equipo == equipoCargado) {
+            return;
+        }
+        equipoCargado = equipo;
         cargandoCombo = true;
         comboEstadistica.removeAllItems();
-        for (String nombre : estadisticas.estadisticasDisponibles(equipoElegido())) {
+        for (String nombre : estadisticas.estadisticasDisponibles(equipo)) {
             comboEstadistica.addItem(nombre);
         }
         cargandoCombo = false;
     }
 
+
     public void actualizar() {
-      
-        Equipo equipo = equipoElegido();
+        cargarEstadisticas();
+        filtros.limpiarError();
+        Equipo equipo = filtros.getEquipo();
         String estadistica = (String) comboEstadistica.getSelectedItem();
 
-        Map<String, Integer> datos = estadisticas.estadisticaPorJugador(equipo, estadistica);
+        Map<String, Integer> datos = estadisticas.estadisticaPorJugador(equipo, estadistica,
+                filtros.getJugador(), filtros.getTipo(), filtros.getDesde(), filtros.getHasta());
 
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         String serie = (estadistica == null) ? "-" : estadistica;
@@ -95,12 +85,12 @@ public class PanelBarras extends JPanel implements Actualizar {
             dataset.addValue(d.getValue(), serie, d.getKey());
         }
 
-        String titulo = serie + " por jugador - " + (equipo == null ? "-" : equipo.getNombre());
+        String titulo = serie + " por jugador - " + (equipo == null ? "-" : equipo.getNombre()) + filtros.descripcion();
         JFreeChart grafica = ChartFactory.createBarChart(titulo, "Jugador", serie, dataset,
                 PlotOrientation.VERTICAL, false, true, false);
         EstiloGraficas.estilizarBarras(grafica);
+        grafica.getPlot().setNoDataMessage("No hay datos con estos filtros");
 
-       
         zonaGrafica.removeAll();
         zonaGrafica.add(new ChartPanel(grafica), BorderLayout.CENTER);
         zonaGrafica.revalidate();
