@@ -315,7 +315,14 @@ public class Socio extends Usuario {
     public List<BonoDescuento> getBonosDisponibles() {
         return bonosDisponibles;
         }
+
+          public void cargarReservaGuardada(Reserva r) throws ClubException {
+        if (r != null) {
+            r.getInstalacion().agregarReserva(r);
+            reservas.add(r);
+        }
 	}
+}
 
 
 

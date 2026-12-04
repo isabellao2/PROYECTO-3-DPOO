@@ -43,5 +43,8 @@ public class PuntajeRanking {
     public DisciplinaIndividual getDisciplina() {
         return disciplina;
     }
+     public void restaurarElo(int eloGuardado) {
+        this.elo = Math.max(0, eloGuardado);
+    }
 
 }
