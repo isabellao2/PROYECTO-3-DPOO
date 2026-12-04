@@ -18,6 +18,7 @@ public class SesionesEntrenamiento {
     private final LocalTime hora;
     private final int duracion;
     private final Instalacion instalacion;
+    private final Entrenador entrenador;
     private final List<Socio> jugConvocados;
     private final List<Asistencia> asistencias;
     
@@ -28,6 +29,7 @@ public class SesionesEntrenamiento {
 		this.hora = hora;
 		this.duracion = duracion;
 		this.instalacion = instalacion;
+        this.entrenador = entrenador;
 		this.jugConvocados = new ArrayList <> ();
 		this.asistencias = new ArrayList <> ();
 	}
@@ -43,6 +45,9 @@ public class SesionesEntrenamiento {
 
     public boolean disponibleIns(LocalDateTime inicio, LocalDateTime fin) {
         return !instalacion.estaOcupada(inicio, fin);
+    }
+    public Entrenador getEntrenador() {
+        return entrenador;
     }
 
     public void convocar(Socio s) throws ClubException {
