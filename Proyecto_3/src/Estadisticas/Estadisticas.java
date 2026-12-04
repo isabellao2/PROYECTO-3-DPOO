@@ -98,4 +98,64 @@ public class Estadisticas {
     public List<Equipo> getEquipos() {
         return new ArrayList<>(club.getEquipos());
     }
+
+    // BARRAS 
+    public List<String> estadisticasDisponibles(Equipo equipo) {
+        if (equipo == null) {
+            return new ArrayList<>();
+        }
+        String deporte = DeporteConjunto.normalizar(equipo.getDeporte().getNombre());
+        if (deporte.contains("futbol")) {
+            return Arrays.asList(GOLES, ASISTENCIAS, AMARILLAS);
+        }
+        if (deporte.contains("baloncesto")) {
+            return Arrays.asList(PUNTOS, REBOTES);
+        }
+        if (deporte.contains("voleibol")) {
+            return Arrays.asList(ACES, BLOQUEOS);
+        }
+        return new ArrayList<>();
+    }
+
+    public Map<String, Integer> estadisticaPorJugador(Equipo equipo, String estadistica) {
+        Map<String, Integer> totales = new LinkedHashMap<>();
+        if (equipo == null || estadistica == null) {
+            return totales;
+        }
+       
+        for (Socio jugador : equipo.getJugadores()) {
+            totales.put(jugador.getLogin(), 0);
+        }
+        for (Partido partido : club.getPartidos()) {
+            if (!partido.participa(equipo)) {
+                continue;
+            }
+            for (EstadisticaPartido e : partido.getEstadisticas()) {
+                String login = e.getSocio().getLogin();
+                if (totales.containsKey(login)) { 
+                    totales.merge(login, valorDe(e, estadistica), Integer::sum);
+                }
+            }
+        }
+        return totales;
+    }
+
+    
+    private int valorDe(EstadisticaPartido e, String estadistica) {
+        if (e instanceof EstadisticaFutbol) {
+            EstadisticaFutbol f = (EstadisticaFutbol) e;
+            if (estadistica.equals(GOLES)) return f.getGoles();
+            if (estadistica.equals(ASISTENCIAS)) return f.getAsistencias();
+            if (estadistica.equals(AMARILLAS)) return f.getTarjetasAmarillas();
+        } else if (e instanceof EstadisticaBaloncesto) {
+            EstadisticaBaloncesto b = (EstadisticaBaloncesto) e;
+            if (estadistica.equals(PUNTOS)) return b.getPuntos();
+            if (estadistica.equals(REBOTES)) return b.getRebotes();
+        } else if (e instanceof EstadisticaVoleibol) {
+            EstadisticaVoleibol v = (EstadisticaVoleibol) e;
+            if (estadistica.equals(ACES)) return v.getAces();
+            if (estadistica.equals(BLOQUEOS)) return v.getBloques();
+        }
+        return 0;
+    }
 }

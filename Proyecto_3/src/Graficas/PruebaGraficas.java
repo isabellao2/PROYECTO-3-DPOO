@@ -17,7 +17,10 @@ public class PruebaGraficas {
 
         SwingUtilities.invokeLater(() -> {
             JFrame ventana = new JFrame("Prueba de gráficas");
-            ventana.add(new PanelPastel(estadisticas));
+            javax.swing.JTabbedPane pestanas = new javax.swing.JTabbedPane();
+            pestanas.addTab("Resultados", new PanelPastel(estadisticas));
+            pestanas.addTab("Estadísticas por jugador", new PanelBarras(estadisticas));
+            ventana.add(pestanas);
             ventana.setSize(900, 600);
             ventana.setLocationRelativeTo(null);
             ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

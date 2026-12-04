@@ -6,6 +6,10 @@ import java.awt.Font;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
 import org.jfree.chart.plot.PiePlot;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.renderer.category.StandardBarPainter;
 
 import Estadisticas.Estadisticas;
 
@@ -64,5 +68,30 @@ public final class EstiloGraficas {
 
         plot.setNoDataMessage("Este equipo todavía no tiene partidos registrados");
         plot.setNoDataMessageFont(ETIQUETA);
+    }
+
+    //BARRAS 
+
+     public static void estilizarBarras(JFreeChart grafica) {
+        aplicarBase(grafica);
+        CategoryPlot plot = grafica.getCategoryPlot();
+
+      
+        plot.setRangeGridlinePaint(new Color(220, 220, 220));
+        plot.setDomainGridlinesVisible(false);
+
+        
+        BarRenderer barras = (BarRenderer) plot.getRenderer();
+        barras.setBarPainter(new StandardBarPainter());
+        barras.setShadowVisible(false);
+        barras.setSeriesPaint(0, AZUL);
+        barras.setSeriesPaint(1, NARANJA);
+        barras.setMaximumBarWidth(0.08);
+
+        NumberAxis ejeY = (NumberAxis) plot.getRangeAxis();
+        ejeY.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+
+        plot.getDomainAxis().setTickLabelFont(ETIQUETA);
+        ejeY.setTickLabelFont(ETIQUETA);
     }
 }
