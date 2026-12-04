@@ -1,5 +1,5 @@
 # nombre;tipo;modalidad;deporte;categoria;cupos;tarifa;fecha;estado;valorBono;cuposPreferencialesLiberados
-Mini Mundialito Mayores;competitivo;CONJUNTO;Fútbol;Mayores;4;200000.0;2026-12-05;EN_INSCRIPCION;0.0;false
+Mini Mundialito Mayores;competitivo;CONJUNTO;Fútbol;Mayores;4;200000.0;2026-12-05;EN_CURSO;0.0;true
 Copa Recreativa Sub-15;recreativo;CONJUNTO;Fútbol;Sub-15;6;0.0;2026-12-02;EN_INSCRIPCION;50000.0;false
 Abierto de Tenis Intermedio;competitivo;INDIVIDUAL;Tenis;Intermedio;8;50000.0;2026-12-12;EN_INSCRIPCION;0.0;false
 Dobles de Pádel Avanzado;recreativo;DOBLES;Pádel;Avanzado;4;0.0;2026-12-09;EN_INSCRIPCION;50000.0;false

@@ -10,7 +10,7 @@ mruiz;MIERCOLES;14:00
 mruiz;SABADO;09:00
 jpardo;VIERNES;10:00
 jpardo;SABADO;09:00
-lmejia;LUNES;08:00
+lmejia;LUNES;09:00
 lmejia;VIERNES;10:00
 lmejia;SABADO;09:00
 dvargas;MIERCOLES;14:00

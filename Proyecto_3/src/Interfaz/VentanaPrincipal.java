@@ -36,7 +36,7 @@ public abstract class VentanaPrincipal extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public static final Color AZUL = new Color(31, 56, 100);        
+    public static final Color AMARILLO = new Color(255, 204, 0);         
     public static final Color AZUL_CLARO = new Color(214, 222, 240);
 
     protected final SesionClub sesion;
@@ -60,6 +60,7 @@ public abstract class VentanaPrincipal extends JFrame {
         
         add(crearBarraSuperior(rol), BorderLayout.NORTH);
         add(pestanas, BorderLayout.CENTER);
+        
 
         // Al cambiar de pestaña se refresca la opción que se va a ver
         pestanas.addChangeListener(e -> {
@@ -78,7 +79,7 @@ public abstract class VentanaPrincipal extends JFrame {
     // Lo que usan las ventanas hijas
     // =================================================================
 
-    /** Agrega una opción dentro de un área. Si el área no existe, crea su pestaña. */
+    // Agrega una opción dentro de un área. Si el área no existe, crea su pestaña. 
     protected void agregarOpcion(String seccion, String titulo, JPanel panel) {
         Seccion s = secciones.get(seccion);
         if (s == null) {
@@ -127,16 +128,18 @@ public abstract class VentanaPrincipal extends JFrame {
 
     private JPanel crearBarraSuperior(String rol) {
         JPanel barra = new JPanel(new BorderLayout());
-        barra.setBackground(AZUL);
+        barra.setBackground(AMARILLO);
         barra.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        
+        
 
         JLabel nombreClub = new JLabel("Club Deportivo Séneca");
-        nombreClub.setForeground(Color.WHITE);
+        
         nombreClub.setFont(nombreClub.getFont().deriveFont(Font.BOLD, 17f));
         barra.add(nombreClub, BorderLayout.WEST);
-
+        nombreClub.setForeground(Color.BLACK);
         JButton botonUsuario = new JButton(usuario.getLogin() + " (" + rol + ")  \u25BC");
-        botonUsuario.setForeground(Color.WHITE);
+        botonUsuario.setForeground(Color.BLACK);
         botonUsuario.setContentAreaFilled(false);
         botonUsuario.setBorderPainted(false);
         botonUsuario.setFocusPainted(false);
@@ -160,7 +163,7 @@ public abstract class VentanaPrincipal extends JFrame {
         return barra;
     }
 
-    /** Pantalla de bienvenida. Después la decoramos con resúmenes según el rol. */
+    // Pantalla de bienvenida. Después la decoramos con resúmenes según el rol. 
     private JPanel crearInicio(String rol) {
         JPanel inicio = new JPanel();
         inicio.setLayout(new BoxLayout(inicio, BoxLayout.Y_AXIS));
@@ -180,9 +183,9 @@ public abstract class VentanaPrincipal extends JFrame {
         return inicio;
     }
 
-    // =================================================================
+   
     // Un área (pestaña): lista de opciones a la izquierda + contenido a la derecha
-    // =================================================================
+    
 
     private static class Seccion {
         private final DefaultListModel<String> modelo = new DefaultListModel<>();

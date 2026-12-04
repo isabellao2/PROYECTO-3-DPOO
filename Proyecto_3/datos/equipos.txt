@@ -8,3 +8,4 @@ Tigres;Baloncesto;Mayores;10
 Pumas;Baloncesto;Mayores;10
 Delfines;Voleibol;Mayores;12
 Panteras;Voleibol;Sub-15;8
+Ositos;Voleibol;Sub-17;8

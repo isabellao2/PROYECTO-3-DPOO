@@ -77,10 +77,8 @@ public class VentanaAdministrador extends VentanaPrincipal {
     private PanelFormulario historial(String titulo, java.util.function.Supplier<String> texto) {
         return new PanelFormulario(titulo, null, "Actualizar", f -> texto.get()).ejecutarAlMostrar();
     }
-
-    // =================================================================
     // Jugadores y equipos 
-    // =================================================================
+
         /** Tabla con todos los socios del club. Se muestra debajo de crear y dar de baja. */
     private PanelTabla<Socio> registroJugadores() {
         return new PanelTabla<Socio>("Registro de jugadores", club::getSocios)
@@ -128,7 +126,7 @@ public class VentanaAdministrador extends VentanaPrincipal {
                 .conRegistro(registroJugadores());
     }
 
-        /** Tabla con todos los equipos del club. Se muestra debajo de crear y dar de baja. */
+        // Tabla con todos los equipos del club. Se muestra primero  crear y dar de baja.
     private PanelTabla<Equipo> registroEquipos() {
         return new PanelTabla<Equipo>("Registro de equipos", club::getEquipos)
                 .columna("Equipo", Equipo::getNombre)
@@ -176,9 +174,9 @@ public class VentanaAdministrador extends VentanaPrincipal {
                 .conRegistro(registroEquipos());
     }
 
-    // =================================================================
-    // Tienda
-    // =================================================================
+
+    // Tienda sugerencias y reabastecimietno
+  
 
     private PanelFormulario reabastecer() {
         return new PanelFormulario("Reabastecer un artículo", null, "Reabastecer", f -> {
@@ -218,7 +216,7 @@ public class VentanaAdministrador extends VentanaPrincipal {
             .comoPagina("Todos los artículos de la tienda con su precio y cantidad disponible.");
 }
 
-/** Solo los artículos con cantidad 0. */
+// Solo los artículos con cantidad 0. pues es para reabastecer 
 private PanelTabla<Articulo> agotados() {
     return new PanelTabla<Articulo>("Productos agotados", () -> {
         List<Articulo> sinExistencias = new ArrayList<>();
@@ -238,7 +236,7 @@ private PanelTabla<Articulo> agotados() {
             .comoPagina("Artículos sin existencias. Repónlos en \"Reabastecer un artículo\".");
 }
 
-/** Lo que vende la cafetería: bebidas y snacks en una sola tabla. */
+// bebidas y snacks en una sola tabla.
 private PanelTabla<Object> menuCafeteria() {
     return new PanelTabla<Object>("Menú de la cafetería", () -> {
         List<Object> productos = new ArrayList<>(club.getCafeteria().getBebidas());
@@ -254,9 +252,9 @@ private PanelTabla<Object> menuCafeteria() {
             .comoPagina("Bebidas y snacks que se venden hoy. Los productos nuevos llegan por las sugerencias aprobadas.");
 }
 
-    // =================================================================
+
     // Personal y reportes
-    // =================================================================
+
 
     private PanelFormulario cambiosDeTurno() {
         return new PanelFormulario("Cambios de turno", "Solicitudes pendientes de los empleados.", "Guardar decisión", f -> {
@@ -444,7 +442,7 @@ private PanelTabla<Object> menuCafeteria() {
         }).agregarCombo("torneo", "Torneo", this::torneos);
     }
 
-    /** Inscritos de un torneo, para los combos que dependen del torneo elegido. */
+    // Inscritos de un torneo, para los combos que dependen del torneo elegido
     private List<Opciones> inscritos(Torneo torneo) {
         if (torneo == null) {
             return new ArrayList<>();
