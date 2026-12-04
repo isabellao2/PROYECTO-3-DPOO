@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
 import DeporteIndividual.Reserva;
 import DeporteIndividual.InscripcionIndividual;
 import Usuarios.Socio;
+import DeporteIndividual.PuntajeRanking;
+import DeporteIndividual.RegistroElo;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -106,8 +108,9 @@ public class PersistenciaDeporteIndividual {
                 } catch (RuntimeException ex) {
                     throw new PersistenciaException("Inscripción inválida en \"" + linea + "\": " + ex.getMessage());
                 }
-            }
-        }
+            } 
+        } 
+        cargarHistorialElo(club, carpeta);
     }
 
     public void guardarInscripciones(Club club, String carpeta) throws IOException, PersistenciaException {
@@ -118,6 +121,48 @@ public class PersistenciaDeporteIndividual {
                     int elo = s.obtenerRanking(ins.getDisciplina()).getElo();
                     escritor.println(s.getLogin() + SEPARADOR + ins.getDisciplina().getNombre() + SEPARADOR
                             + ins.getNivel() + SEPARADOR + elo);
+                }
+            }
+        }   try (PrintWriter escritor = new PrintWriter(new FileWriter(carpeta + "/historial_elo.txt"))) {
+            escritor.println("# loginSocio;disciplina;fecha;gano(true/false);eloDespues");
+            for (Socio s : club.getSocios()) {
+                for (PuntajeRanking r : s.getRankings()) {
+                    for (RegistroElo reg : r.getHistorial()) {
+                        escritor.println(s.getLogin() + SEPARADOR + r.getDisciplina().getNombre() + SEPARADOR
+                                + reg.getFecha() + SEPARADOR + reg.isGano() + SEPARADOR + reg.getEloDespues());
+                    }
+                }
+            }
+        }
+    }
+    
+
+    // historial_elo.txt: loginSocio;disciplina;fecha;gano(true/false);eloDespues. Alimenta la gráfica de ranking. */
+    private void cargarHistorialElo(Club club, String carpeta) throws IOException, PersistenciaException {
+        File archivo = new File(carpeta + "/historial_elo.txt");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = reader.readLine()) != null) {
+                linea = linea.trim();
+                if (linea.isEmpty() || linea.startsWith("#")) {
+                    continue;
+                }
+                String[] p = linea.split(SEPARADOR);
+                try {
+                    Socio socio = club.buscarSocio(p[0].trim());
+                    DisciplinaIndividual d = club.buscarDisciplina(p[1].trim());
+                    if (socio == null || d == null) {
+                        throw new PersistenciaException("Historial ELO con socio o disciplina inexistente: " + linea);
+                    }
+                    socio.obtenerRanking(d).restaurarRegistro(new RegistroElo(java.time.LocalDate.parse(p[2].trim()),
+                            Boolean.parseBoolean(p[3].trim()), Integer.parseInt(p[4].trim())));
+                } catch (PersistenciaException ex) {
+                    throw ex;
+                } catch (RuntimeException ex) {
+                    throw new PersistenciaException("Historial ELO inválido en \"" + linea + "\": " + ex.getMessage());
                 }
             }
         }

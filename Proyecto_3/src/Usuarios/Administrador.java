@@ -357,7 +357,7 @@ public class Administrador extends Usuario {
         if (cafeteria != null) {
             todas.addAll(cafeteria.getVentas());
         }
-
+        todas.addAll(clubConectado().getMensualidades());
         List<Venta> resultado = new ArrayList<>();
         for (Venta v : todas) {
             if (v.esRubro(rubro) && !v.getFecha().isBefore(desde) && !v.getFecha().isAfter(hasta)) {
@@ -373,6 +373,44 @@ public class Administrador extends Usuario {
             total += v.calcularTotal();
         }
         return total;
+    }
+
+    
+    // Traslada unidades de un artículo a otra ubicación del inventario 
+    public Articulo trasladarArticulo(Articulo origen, String destino, int cantidad) throws ClubException {
+        if (origen == null) {
+            throw new ClubException("Elige el artículo que quieres trasladar.");
+        }
+        if (destino == null || destino.isBlank()) {
+            throw new ClubException("Escribe la ubicación de destino.");
+        }
+        destino = destino.trim();
+        if (destino.equalsIgnoreCase(origen.getUbicacion())) {
+            throw new ClubException("El artículo ya está en " + origen.getUbicacion() + ". Elige otra ubicación.");
+        }
+        if (cantidad <= 0) {
+            throw new ClubException("La cantidad a trasladar debe ser mayor a 0.");
+        }
+        if (cantidad > origen.getCantidadDisponible()) {
+            throw new ClubException("En " + origen.getUbicacion() + " solo hay " + origen.getCantidadDisponible()
+                    + " unidades de " + origen.getNombre() + ".");
+        }
+        TiendaDeportiva tienda = clubConectado().getTienda();
+        Articulo enDestino = null;
+        for (Articulo a : tienda.getArticulosDisponibles()) {
+            if (a.getNombre().equalsIgnoreCase(origen.getNombre()) && a.getUbicacion().equalsIgnoreCase(destino)) {
+                enDestino = a;
+            }
+        }
+        origen.setCantidadDisponible(origen.getCantidadDisponible() - cantidad);
+        if (enDestino != null) {
+            enDestino.abastecer(cantidad);
+            return enDestino;
+        }
+        Articulo nuevo = new Articulo(origen.getNombre(), origen.getCategoria(), origen.getPrecio(), cantidad);
+        nuevo.mover(destino);
+        tienda.agregarArticulo(nuevo);
+        return nuevo;
     }
 
     // Torneos
@@ -411,6 +449,22 @@ public class Administrador extends Usuario {
      public List<Torneo> consultarTorneos() {
         return new ArrayList<>(clubConectado().getTorneos());
     }
-    
+
+    // Registra el pago de la mensualidad de un socio (rubro MENSUALIDAD de los reportes, P1). 
+    public Venta registrarMensualidad(Socio socio, double valor, LocalDate fecha) throws ClubException {
+        if (socio == null) {
+            throw new ClubException("Elige el socio que pagó la mensualidad.");
+        }
+        if (valor <= 0) {
+            throw new ClubException("El valor de la mensualidad debe ser mayor a 0.");
+        }
+        if (fecha == null) {
+            throw new ClubException("Indica la fecha del pago.");
+        }
+        Venta pago = new Venta(fecha, RUBRO_MENSUALIDAD, valor, 0, 0, 0, socio);
+        clubConectado().agregarMensualidad(pago);
+        socio.cargarCompraGuardada(pago); 
+        return pago;
+    }
 
 }

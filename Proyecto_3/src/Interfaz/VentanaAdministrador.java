@@ -8,6 +8,8 @@ import java.util.Map;
 import DeporteConjunto.Categoria;
 import DeporteConjunto.DeporteConjunto;
 import DeporteConjunto.Equipo;
+import DeporteIndividual.DisciplinaIndividual;
+import DeporteIndividual.Instalacion;
 import Graficas.PanelGraficas;
 import Paneles.PanelFormulario;
 import Paneles.PanelesComunes;
@@ -54,8 +56,11 @@ public class VentanaAdministrador extends VentanaPrincipal {
         agregarOpcion("Tienda y cafetería", "Reabastecer un artículo", reabastecer());
         agregarOpcion("Tienda y cafetería", "Menú de la cafetería", menuCafeteria());
         agregarOpcion("Tienda y cafetería", "Revisar sugerencias de productos", new PanelSugerencias(admin));
+        agregarOpcion("Tienda y cafetería", "Trasladar un artículo", trasladarArticulo());   
         agregarOpcion("Personal", "Cambios de turno", cambiosDeTurno());
+        agregarOpcion("Instalaciones", "Inventario de instalaciones", inventarioInstalaciones()); 
         agregarOpcion("Reportes", "Reporte de ventas", reporteVentas());
+        agregarOpcion("Reportes", "Registrar pago de mensualidad", registrarMensualidad());   
         agregarOpcion("Reportes", "Historial de reservas", historial("Historial de reservas",
                 () -> Descripcion.lista(admin.consultarHistorialReservas(), "No hay reservas.", Descripcion::reserva)));
         agregarOpcion("Reportes", "Historial de partidos", historial("Historial de partidos",
@@ -66,6 +71,7 @@ public class VentanaAdministrador extends VentanaPrincipal {
         agregarOpcion("Torneos", "Ver torneos", PanelesComunes.verTorneos(club));
         agregarOpcion("Torneos", "Crear torneo", crearTorneo());
         agregarOpcion("Torneos", "Inscribir un equipo en un torneo", inscribirEquipo());
+        agregarOpcion("Torneos", "Retirar un equipo de un torneo", retirarEquipo());
         agregarOpcion("Torneos", "Iniciar un torneo", iniciarTorneo());
         agregarOpcion("Torneos", "Programar encuentro", programarEncuentro());
         agregarOpcion("Torneos", "Registrar resultado de encuentro", registrarResultado());
@@ -451,6 +457,100 @@ private PanelTabla<Object> menuCafeteria() {
             return new ArrayList<>();
         }
         return Opciones.de(torneo.getInscripciones(), InscripcionTorneo::getNombre);
+    }
+
+    // P1: mover artículos entre las distintas ubicaciones de inventario" (HU-ADM-01) 
+    private PanelFormulario trasladarArticulo() {
+        return new PanelFormulario("Trasladar un artículo",
+                "Mueve unidades a otra ubicación. Si allá ya existe el artículo se suman; si no, se crea.", "Trasladar", f -> {
+                    Articulo origen = f.leerOpcion("articulo", Articulo.class);
+                    int cantidad = f.leerEntero("cantidad");
+                    Articulo destino = admin.trasladarArticulo(origen, f.leerTexto("destino"), cantidad);
+                    return "Se trasladaron " + cantidad + " unidades de " + origen.getNombre() + " a "
+                            + destino.getUbicacion() + ". Allá ahora hay " + destino.getCantidadDisponible() + ".";
+                })
+                .agregarCombo("articulo", "Artículo", () -> Opciones.de(admin.consultarInventario(),
+                        a -> a.getNombre() + " | " + a.getUbicacion() + " | disponibles: " + a.getCantidadDisponible()))
+                .agregarTexto("destino", "Ubicación destino (ej: Tienda Norte)")
+                .agregarTexto("cantidad", "Cantidad a trasladar")
+                .conRegistro(inventario());
+    }
+
+    //P1: el administrador debe poder ver en detalle el estado del inventario de instalaciones
+    private PanelTabla<Instalacion> inventarioInstalaciones() {
+        return new PanelTabla<Instalacion>("Inventario de instalaciones", club::getInstalaciones)
+                .columna("Instalación", Instalacion::getNombre)
+                .columna("Tipo", Instalacion::getTipo)
+                .columna("Disciplina", this::disciplinaDe)
+                .columna("Capacidad", Instalacion::getCapacidad)
+                .columna("Techada", i -> i.isTechada() ? "Sí" : "No")
+                .columna("Bebida caliente", i -> i.restringeBebidaCaliente() ? "No permitida" : "Permitida")
+                .columna("Ahora", i -> i.estaOcupada(java.time.LocalDateTime.now(),
+                        java.time.LocalDateTime.now().plusMinutes(1)) ? "Ocupada" : "Libre")
+                .columna("Reservas próximas", i -> {
+                    int proximas = 0;
+                    for (DeporteIndividual.Reserva r : i.getReservas()) {
+                        if (r.getInicio().isAfter(java.time.LocalDateTime.now())) {
+                            proximas++;
+                        }
+                    }
+                    return proximas;
+                })
+                .comoPagina("Canchas y mesas del club con su capacidad y si están ocupadas en este momento.");
+    }
+
+    private String disciplinaDe(Instalacion i) {
+        for (DisciplinaIndividual d : club.getDisciplinas()) {
+            if (d.tieneInstalacion(i)) {
+                return d.getNombre();
+            }
+        }
+        return "Deportes de conjunto";
+    }
+
+    //P1: los reportes de ventas tienen el rubro "mensualidades"; aquí se registra cada pago. 
+    private PanelFormulario registrarMensualidad() {
+        return new PanelFormulario("Registrar pago de mensualidad",
+                "El pago aparece en el reporte de ventas con el rubro MENSUALIDAD.", "Registrar", f -> {
+                    Socio socio = f.leerOpcion("socio", Socio.class);
+                    Venta pago = admin.registrarMensualidad(socio, f.leerDecimal("valor"), f.leerFecha("fecha"));
+                    return "Mensualidad de " + socio.getLogin() + " registrada por " + Descripcion.pesos(pago.getValor())
+                            + " el " + pago.getFecha() + ".";
+                })
+                .agregarComboBuscable("socio", "Socio", () -> Opciones.de(club.getSocios(), Socio::getLogin))
+                .agregarTexto("valor", "Valor (ej: 120000)")
+                .agregarTexto("fecha", "Fecha del pago (AAAA-MM-DD)")
+                .conRegistro(new PanelTabla<Venta>("Mensualidades registradas", club::getMensualidades)
+                        .columna("Fecha", Venta::getFecha)
+                        .columna("Socio", v -> v.getComprador().getLogin())
+                        .columna("Valor", v -> Descripcion.pesos(v.getValor())));
+    }
+
+        /** P2: los equipos pueden "salirse libremente antes de que el torneo inicie" y se libera el cupo. */
+    private PanelFormulario retirarEquipo() {
+        PanelFormulario formulario = new PanelFormulario("Retirar un equipo de un torneo",
+                "Solo antes de que el torneo inicie. El cupo queda libre para otro equipo.", "Retirar", f -> {
+                    Torneo torneo = f.leerOpcion("torneo", Torneo.class);
+                    Equipo equipo = f.leerOpcion("equipo", Equipo.class);
+                    torneo.retirarEquipo(equipo);
+                    return equipo.getNombre() + " se retiró de " + torneo.getNombre() + ". Cupos ocupados: "
+                            + torneo.getInscripciones().size() + " de " + torneo.getCupos() + ".";
+                })
+                .agregarCombo("torneo", "Torneo", this::torneos);
+        formulario.agregarCombo("equipo", "Equipo inscrito", () -> {
+            Torneo t = formulario.valorElegido("torneo", Torneo.class);
+            List<Equipo> inscritos = new ArrayList<>();
+            if (t != null) {
+                for (InscripcionTorneo ins : t.getInscripciones()) {
+                    if (ins.getEquipo() != null) {
+                        inscritos.add(ins.getEquipo());
+                    }
+                }
+            }
+            return Opciones.de(inscritos, Equipo::getNombre);
+        })
+                .alCambiar("torneo", "equipo");
+        return formulario;
     }
 }
 

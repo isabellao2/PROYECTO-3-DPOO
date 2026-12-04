@@ -24,6 +24,7 @@ import Usuarios.Fisioterapeuta;
 import Usuarios.Socio;
 import Usuarios.Usuario;
 import Torneos.Torneo;
+import TiendaCafeteria.Venta;
 
 /**
  * Raíz del modelo del Club Deportivo Séneca.
@@ -50,6 +51,7 @@ public class Club {
     // Colecciones sin identificador natural: se guardan como listas
     private final List<Partido> partidos = new ArrayList<>();
     private final List<SesionesEntrenamiento> sesiones = new ArrayList<>();
+    private final List<Venta> mensualidades = new ArrayList<>();
 
     // Únicas en el club
     private TiendaDeportiva tienda;
@@ -311,5 +313,14 @@ public class Club {
             }
         }
         return false; 
+    }
+
+    // Pagos de mensualidad P1: rubro "mensualidades" de los reportes de ventas
+    public void agregarMensualidad(Venta v) {
+        mensualidades.add(v);
+    }
+
+    public List<Venta> getMensualidades() {
+        return Collections.unmodifiableList(mensualidades);
     }
 }

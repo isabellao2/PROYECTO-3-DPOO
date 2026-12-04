@@ -139,6 +139,8 @@ public class PersistenciaTiendaCafeteria {
                     seneca.getTienda().cargarVentaGuardada(nuevaVenta);
                 } else if (rubro.equalsIgnoreCase("CAFETERIA")) {
                     seneca.getCafeteria().cargarVentaGuardada(nuevaVenta);
+                } else if (rubro.equalsIgnoreCase("MENSUALIDAD")) {
+                    seneca.agregarMensualidad(nuevaVenta);
                 }
 
                 }
@@ -208,8 +210,9 @@ public class PersistenciaTiendaCafeteria {
         String ruta = carpeta + "/" + ARCHIVO_VENTAS;
         try(PrintWriter escritor = new PrintWriter(new FileWriter(ruta))){ 
             List<Venta> todas = new ArrayList<>();
-            todas.addAll(seneca.getTienda().getVentas()); // cambio 
+            todas.addAll(seneca.getTienda().getVentas()); 
             todas.addAll(seneca.getCafeteria().getVentas());
+            todas.addAll(seneca.getMensualidades());
             for (Venta v : todas){
                 String linea = v.getComprador().getLogin() + SEPARADOR + v.getRubro() + SEPARADOR + v.getFecha()
                         + SEPARADOR + v.getValor() + SEPARADOR + v.getImpuesto() + SEPARADOR + v.getPropina()

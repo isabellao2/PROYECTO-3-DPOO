@@ -1,0 +1,17 @@
+# loginSocio;disciplina;fecha;gano(true/false);eloDespues
+juan;Tenis;2026-10-06;true;1205
+juan;Tenis;2026-10-13;false;1190
+juan;Tenis;2026-10-20;true;1205
+juan;Tenis;2026-10-27;true;1220
+juan;Tenis;2026-11-03;true;1235
+juan;Tenis;2026-11-10;false;1220
+juan;Tenis;2026-11-17;true;1235
+juan;Tenis;2026-11-24;true;1250
+maria;Tenis;2026-10-06;false;1045
+maria;Tenis;2026-10-13;true;1060
+maria;Tenis;2026-10-20;false;1045
+maria;Tenis;2026-10-27;false;1030
+maria;Tenis;2026-11-03;false;1015
+maria;Tenis;2026-11-10;true;1030
+maria;Tenis;2026-11-17;false;1015
+maria;Tenis;2026-11-24;false;1000

@@ -39,6 +39,10 @@ import Usuarios.Entrenador;
 import Usuarios.Socio;
 import Usuarios.Usuario;
 import club.Club;
+import DeporteIndividual.InscripcionIndividual;
+import DeporteIndividual.PuntajeRanking;
+import DeporteIndividual.RegistroElo;
+
 
 // Creamos esta clase para obtener los datos que van a llenar las graficas 
 // este trabaja con mapas que permiten solo organizarla, no contiene ni interfaz ni la libreria aun 
@@ -272,4 +276,47 @@ public Map<String, double[]> asistenciaVsRendimiento(Equipo equipo, String estad
     }
     return datos;
 }
+
+    // RANKING 
+
+    public List<DisciplinaIndividual> getDisciplinas() {
+        return new ArrayList<>(club.getDisciplinas());
+    }
+
+    /** Socios inscritos en la disciplina (para el filtro de jugador). */
+    public List<Socio> inscritosEn(DisciplinaIndividual disciplina) {
+        List<Socio> socios = new ArrayList<>();
+        if (disciplina != null) {
+            for (InscripcionIndividual ins : disciplina.getInscripciones()) {
+                socios.add(ins.getSocio());
+            }
+        }
+        return socios;
+    }
+
+    
+     // Puntaje ELO del jugador después de cada partido de práctica, en orden. La clave es una etiqueta
+     
+    public Map<String, Integer> evolucionRanking(Socio jugador, DisciplinaIndividual disciplina,
+            LocalDate desde, LocalDate hasta) {
+        Map<String, Integer> puntos = new LinkedHashMap<>();
+        if (jugador == null || disciplina == null) {
+            return puntos;
+        }
+        PuntajeRanking ranking;
+        try {
+            ranking = jugador.obtenerRanking(disciplina);
+        } catch (ClubException e) {
+            return puntos; // no está inscrito en esa disciplina
+        }
+        int n = 0;
+        for (RegistroElo r : ranking.getHistorial()) {
+            n++;
+            if (enRango(r.getFecha(), desde, hasta)) {
+                puntos.put(r.getFecha().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM")) + " (#" + n + ")",
+                        r.getEloDespues());
+            }
+        }
+        return puntos;
+    }
 }

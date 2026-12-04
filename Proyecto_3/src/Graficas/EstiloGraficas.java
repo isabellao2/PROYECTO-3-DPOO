@@ -125,4 +125,27 @@ public final class EstiloGraficas {
         linea.setBaseItemLabelsVisible(true);
         linea.setBaseItemLabelFont(ETIQUETA);
     }
+
+    // Líneas del ranking ELO: el eje Y se ajusta a los puntajes (no empieza en 0) y cada punto muestra su valor. */
+    public static void estilizarLineasRanking(JFreeChart grafica) {
+        aplicarBase(grafica);
+        CategoryPlot plot = grafica.getCategoryPlot();
+        plot.setRangeGridlinePaint(new Color(220, 220, 220));
+        plot.setDomainGridlinesVisible(false);
+        plot.setNoDataMessage("Este jugador todavía no tiene partidos de práctica registrados");
+        plot.setNoDataMessageFont(ETIQUETA);
+
+        NumberAxis ejeY = (NumberAxis) plot.getRangeAxis();
+        ejeY.setAutoRangeIncludesZero(false);
+        ejeY.setTickLabelFont(ETIQUETA);
+        plot.getDomainAxis().setTickLabelFont(ETIQUETA);
+
+        LineAndShapeRenderer linea = (LineAndShapeRenderer) plot.getRenderer();
+        linea.setSeriesPaint(0, NARANJA);
+        linea.setSeriesStroke(0, new BasicStroke(2.5f));
+        linea.setBaseShapesVisible(true);
+        linea.setBaseItemLabelGenerator(new StandardCategoryItemLabelGenerator("{2}", new DecimalFormat("0")));
+        linea.setBaseItemLabelsVisible(true);
+        linea.setBaseItemLabelFont(ETIQUETA);
+    }
 }

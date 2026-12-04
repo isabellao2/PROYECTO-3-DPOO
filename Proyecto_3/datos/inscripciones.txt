@@ -2,3 +2,14 @@
 juan;Tenis;INTERMEDIO;1250
 juan;Pádel;AVANZADO;1500
 maria;Tenis;PRINCIPIANTE;1000
+
+b1;Tenis;INTERMEDIO;1180
+b2;Tenis;AVANZADO;1320
+camilo;Tenis;PRINCIPIANTE;1040
+maria;Pádel;INTERMEDIO;1210
+b1;Pádel;AVANZADO;1460
+b2;Pádel;INTERMEDIO;1230
+pedro;Tenis de mesa;PRINCIPIANTE;1060
+daniela;Tenis de mesa;INTERMEDIO;1215
+camilo;Tenis de mesa;PRINCIPIANTE;985
+a1;Tenis de mesa;AVANZADO;1390

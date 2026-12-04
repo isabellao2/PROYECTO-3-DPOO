@@ -29,6 +29,7 @@ public class PanelGraficas extends JPanel implements Actualizar {
         pestanas.addTab("Resultados", new PanelPastel(estadisticas));
         pestanas.addTab("Estadísticas por jugador", new PanelBarras(estadisticas));
         pestanas.addTab("Asistencia", new PanelLineas(estadisticas));
+        pestanas.addTab("Ranking", new PanelRanking(estadisticas));  
 
         // Al cambiar de pestaña, se redibuja la que se va a ver
         pestanas.addChangeListener(e -> actualizarPestanaVisible());
