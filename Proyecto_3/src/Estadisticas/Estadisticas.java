@@ -94,4 +94,8 @@ public class Estadisticas {
         }
         return resultados;
     }
+
+    public List<Equipo> getEquipos() {
+        return new ArrayList<>(club.getEquipos());
+    }
 }
