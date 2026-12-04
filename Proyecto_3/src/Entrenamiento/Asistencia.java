@@ -7,7 +7,10 @@ public class Asistencia {
 	
 	public static final String asistio = "asistio";
     public static final String fallo = "fallo";
+     public static final String tarde = "tarde";
     public static final int sin_nota = -1;
+    public static final int NOTA_MINIMA = 1; 
+    public static final int NOTA_MAXIMA = 5;
 
     private String estado;
     private final Socio socio;
@@ -33,10 +36,14 @@ public class Asistencia {
             throw new ClubException("Indica si el jugador ASISTIO o FALLO.");
         }
         String est = estado.trim().toLowerCase();
-        if (!est.equals(asistio) && !est.equals(fallo)) {
-            throw new ClubException("El estado '" + estado + "' no es válido. Usa asistio o fallo.");
+        if (!est.equals(asistio) && !est.equals(fallo) && !est.equals(tarde)) {
+            throw new ClubException("El estado '" + estado + "' no es válido. Usa asistio, fallo o tarde.");
         }
         this.estado = est;
+	}
+
+    public boolean estuvoPresente() {
+		return asistio.equals(estado) || tarde.equals(estado);
 	}
 
 	public int getNota() {
@@ -58,10 +65,9 @@ public class Asistencia {
 	public Socio getSocio() {
 		return socio;
 	}
-	
 
     public boolean esNotaValida(int nota) {
-        return nota >= 0 && nota <= 10;
+        return nota >= NOTA_MINIMA && nota <= NOTA_MAXIMA;
     }
 
     public boolean tieneEvaluacion() {
@@ -69,11 +75,11 @@ public class Asistencia {
     }
 	
 	public void asignarEvaluacion(int nota, String comentario) throws ClubException {
-        if (!asistio.equals(estado)) {
+        if (!estuvoPresente())  {
             throw new ClubException(socio.getLogin() + " no asistió a la sesión, así que no podemos evaluar su desempeño.");
         }
         if (!esNotaValida(nota)) {
-            throw new ClubException("La nota debe estar entre 0 y 10. Recibimos " + nota + ".");
+            throw new ClubException("La nota debe estar entre " + NOTA_MINIMA + " y " + NOTA_MAXIMA + ". Recibimos " + nota + ".");
         }
         if (comentario == null || comentario.isBlank()) {
             throw new ClubException("Déjale un comentario al jugador junto con su nota, ¡le servirá para mejorar!");

@@ -222,7 +222,7 @@ public class Estadisticas {
                 }
                 int[] c = conteo.computeIfAbsent(semana, k -> new int[2]);
                 c[1]++;
-                if (Asistencia.asistio.equals(a.getEstado())) {
+                   if (a.estuvoPresente()){
                     c[0]++;
                 }
             }
@@ -248,7 +248,9 @@ public Map<String, double[]> asistenciaVsRendimiento(Equipo equipo, String estad
             for (Asistencia a : sesion.getAsistencias()) {
                 if (a.getSocio().getLogin().equals(jugador.getLogin())) {
                     registradas++;
-                    if (Asistencia.asistio.equals(a.getEstado())) asistidas++;
+                   if (a.estuvoPresente()){
+                    asistidas++;
+                   }
                 }
             }
         }

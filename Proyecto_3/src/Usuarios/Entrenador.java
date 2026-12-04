@@ -1,6 +1,14 @@
 package Usuarios;
 
+import java.time.ZoneId;
+import java.util.Date;
 
+import DeporteConjunto.ComposicionEquipo;
+import DeporteConjunto.DeporteConjunto;
+import DeporteConjunto.Equipo;
+import Partidos.EstadisticaBaloncesto;
+import Partidos.EstadisticaVoleibol;
+import Partidos.PartidoInterno;
 import DeporteIndividual.Instalacion;
 import Entrenamiento.Asistencia;
 import Entrenamiento.SesionesEntrenamiento;
@@ -100,6 +108,93 @@ public class Entrenador extends Empleado {
 
     private String nombreDe(Socio s) {
         return s == null ? "el jugador" : s.getLogin();
+    }
+
+
+
+    public PartidoInterno registrarPartidoInterno(Equipo local, Equipo visitante, LocalDate fecha,
+            int marcadorLocal, int marcadorVisitante) throws ClubException {
+        if (local == null || visitante == null) {
+            throw new ClubException("Elige el equipo local y el visitante.");
+        }
+        if (local == visitante) {
+            throw new ClubException("Un equipo no puede jugar contra sí mismo.");
+        }
+        if (!local.getDeporte().equals(visitante.getDeporte())
+                || !local.getCategoria().getNombre().equals(visitante.getCategoria().getNombre())) {
+            throw new ClubException("Los dos equipos deben ser del mismo deporte y de la misma categoría.");
+        }
+        if (fecha == null) {
+            throw new ClubException("Indica la fecha del partido.");
+        }
+        int minimo = local.getDeporte().getNumeroMinimoJugadores();
+        for (Equipo e : new Equipo[] { local, visitante }) {
+            if (!e.cumpleMinimoJugadores()) {
+                throw new ClubException("El partido no puede jugarse: " + e.getNombre() + " tiene "
+                        + e.contarHabilitados() + " jugadores habilitados y el mínimo en "
+                        + e.getDeporte().getNombre() + " es " + minimo + ".");
+            }
+        }
+        List<Equipo> equipos = new ArrayList<>();
+        equipos.add(local);
+        equipos.add(visitante);
+        PartidoInterno partido = new PartidoInterno(
+                Date.from(fecha.atStartOfDay(ZoneId.systemDefault()).toInstant()),
+                local.getDeporte(), equipos);
+        partido.registrarMarcador(marcadorLocal, marcadorVisitante);
+
+        for (Equipo e : equipos) {
+            for (ComposicionEquipo c : e.getComposicion()) {
+                if (c.estaHabilitado()) {
+                    partido.agregarParticipante(c.getJugador());
+                }
+            }
+        }
+        for (Socio s : partido.getParticipantes()) {
+            s.registrarPartido(partido);
+        }
+        local.registrarPartidoJugado(partido);
+        visitante.registrarPartidoJugado(partido);
+        return partido;
+    }
+
+
+    public void registrarEstadistica(Partido p, Socio jugador, int valor1, int valor2) throws ClubException {
+        if (p == null || jugador == null) {
+            throw new ClubException("Elige el partido y el jugador.");
+        }
+        if (!p.getParticipantes().contains(jugador)) {
+            throw new ClubException(jugador.getLogin() + " no jugó ese partido.");
+        }
+        if (valor1 < 0 || valor2 < 0) {
+            throw new ClubException("Las estadísticas no pueden ser negativas.");
+        }
+        EstadisticaPartido actual = p.obtenerEstadistica(jugador);
+        String deporte = DeporteConjunto.normalizar(p.getDeporte().getNombre());
+        if (deporte.contains("futbol")) {
+            if (actual instanceof EstadisticaFutbol) {
+                ((EstadisticaFutbol) actual).setGoles(valor1);
+                ((EstadisticaFutbol) actual).setAsistencias(valor2);
+            } else {
+                p.agregarEstadistica(new EstadisticaFutbol(jugador, valor1, valor2, 0, false, p));
+            }
+        } else if (deporte.contains("baloncesto")) {
+            if (actual instanceof EstadisticaBaloncesto) {
+                ((EstadisticaBaloncesto) actual).setPuntos(valor1);
+                ((EstadisticaBaloncesto) actual).setRebotes(valor2);
+            } else {
+                p.agregarEstadistica(new EstadisticaBaloncesto(jugador, p, valor1, valor2));
+            }
+        } else if (deporte.contains("voleibol")) {
+            if (actual instanceof EstadisticaVoleibol) {
+                ((EstadisticaVoleibol) actual).setAces(valor1);
+                ((EstadisticaVoleibol) actual).setBloques(valor2);
+            } else {
+                p.agregarEstadistica(new EstadisticaVoleibol(jugador, valor1, valor2, p));
+            }
+        } else {
+            throw new ClubException("No reconocemos el deporte del partido.");
+        }
     }
 
     public List<SesionesEntrenamiento> getSesiones() {

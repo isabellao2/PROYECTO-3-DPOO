@@ -58,6 +58,17 @@ public class ComposicionEquipo {
         return total;
     }
     
+    public String motivoInhabilitacion() {
+        if (!jugador.isFisicoApto()) {
+            return "No apto físicamente (según fisioterapia)";
+        }
+        if (estaSuspendido()) {
+            return "Suspendido por tarjetas del partido anterior";
+        }
+        return "";
+    }
+
+
     public String consultarEstado() {
         String tarjetas = " (amarillas acumuladas: " + contarAmarillas() + ", rojas: " + contarRojas() + ")";
         if (!jugador.isFisicoApto()) {

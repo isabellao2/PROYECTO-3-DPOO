@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import Usuarios.Socio;
+import Excepciones.ClubException;
+import Torneos.BonoDescuento;
 
 public class Cafeteria {
 
@@ -25,8 +27,14 @@ public class Cafeteria {
 
 	
 	public Venta vender(Socio comprador, List<Bebida> bebidasAComprar, List<Snack> snacksAComprar,
-			double propina, boolean alergenosConfirmados, LocalDateTime momento) {
+		double propina, boolean alergenosConfirmados, LocalDateTime momento) {
+			return vender(comprador, bebidasAComprar, snacksAComprar, propina, alergenosConfirmados, momento, 0, null);
+	}
 
+	
+	public Venta vender(Socio comprador, List<Bebida> bebidasAComprar, List<Snack> snacksAComprar,
+			double propina, boolean alergenosConfirmados, LocalDateTime momento,
+			int puntosACanjear, BonoDescuento bono) {
 
 		if (comprador == null) {
 			throw new IllegalArgumentException("El comprador es obligatorio");
@@ -91,10 +99,33 @@ public class Cafeteria {
 		for (Snack s : ss) {
 			subtotal += s.getPrecio();
 		}
-		double impuesto = calcularImpuestoConsumo(subtotal);
+		// Descuentos: puntos o bono (no acumulables)
+		if (puntosACanjear < 0) {
+			throw new IllegalArgumentException("Los puntos a canjear no pueden ser negativos");
+		}
+		if (puntosACanjear > 0 && bono != null) {
+			throw new ClubException("El bono de torneo no es acumulable con puntos. Usa solo uno de los dos.");
+		}
+		if (puntosACanjear > 0 && !comprador.tienePuntosSuficientes(puntosACanjear)) {
+			throw new ClubException("No tienes suficientes puntos. Tienes " + comprador.getPuntosFidelidad() + ".");
+		}
+		if (bono != null && bono.isUsado()) {
+			throw new ClubException("Este bono de descuento ya fue utilizado anteriormente.");
+		}
+		double descuento = 0.0;
+		if (puntosACanjear > 0) {
+			int puntosUsados = (int) Math.min(puntosACanjear, Math.floor(subtotal));
+			descuento = comprador.canjearPuntos(puntosUsados);
+		} else if (bono != null) {
+			descuento = Math.min(bono.getValor(), subtotal);
+		}
+		double impuesto = calcularImpuestoConsumo(subtotal - descuento);
 
 		// Crear la venta y actualiza el estado
-		Venta venta = new Venta(momento.toLocalDate(), "CAFETERIA", subtotal, 0.0, impuesto, propina, comprador);
+		Venta venta = new Venta(momento.toLocalDate(), "CAFETERIA", subtotal, descuento, impuesto, propina, comprador);
+		if (bono != null) {
+			venta.aplicarBonoTorneo(bono);
+		}
 
 		if (hayCaliente) {
 			comprador.registrarBebidaCaliente(momento);

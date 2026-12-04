@@ -111,7 +111,7 @@ class EntrenamientoTest {
         assertEquals(1, s.getJugConvocados().size());
     }
 
-    //HU-11 / RF24: asistencia 
+    //HU-11 / RF24: asistencia (asistió, faltó o llegó tarde)
 
     @Test
     void asistenciaDeUnConvocadoQuedaRegistrada() {
@@ -120,11 +120,25 @@ class EntrenamientoTest {
         s.convocar(bruno);
 
         coach.registrarAsistencia(s, ana, "asistio");
-        coach.registrarAsistencia(s, bruno, "FALLO");   // no distingue mayúsculas
+        coach.registrarAsistencia(s, bruno, "FALLO"); 
 
         assertEquals("asistio", s.getAsistencia(ana).getEstado());
         assertEquals("fallo", s.getAsistencia(bruno).getEstado());
         assertEquals(2, s.getAsistencias().size());
+    }
+
+    @Test
+    void llegarTardeQuedaRegistradoYCuentaComoPresente() {
+        SesionesEntrenamiento s = sesion();
+        s.convocar(ana);
+        s.convocar(bruno);
+
+        coach.registrarAsistencia(s, ana, "TARDE");    
+        coach.registrarAsistencia(s, bruno, "fallo");
+
+        assertEquals(Asistencia.tarde, s.getAsistencia(ana).getEstado());
+        assertTrue(s.getAsistencia(ana).estuvoPresente());
+        assertFalse(s.getAsistencia(bruno).estuvoPresente());
     }
 
     @Test
@@ -141,7 +155,7 @@ class EntrenamientoTest {
         SesionesEntrenamiento s = sesion();
         s.convocar(ana);
 
-        assertThrows(ClubException.class, () -> coach.registrarAsistencia(s, ana, "tarde"));
+        assertThrows(ClubException.class, () -> coach.registrarAsistencia(s, ana, "presente"));
         assertThrows(ClubException.class, () -> coach.registrarAsistencia(s, ana, null));
         assertTrue(s.getAsistencias().isEmpty());
     }
@@ -168,7 +182,7 @@ class EntrenamientoTest {
         assertThrows(ClubException.class, () -> coach.registrarAsistencia(null, ana, "asistio"));
     }
 
-    //RF25: evaluación de desempeño 
+    //RF25: evaluación de desempeño (nota de 1 a 5 y comentario, según el P1)
 
     @Test
     void evaluacionGuardaNotaYComentario() {
@@ -177,23 +191,23 @@ class EntrenamientoTest {
         coach.registrarAsistencia(s, ana, "asistio");
         assertFalse(s.getAsistencia(ana).tieneEvaluacion());
 
-        Asistencia a = coach.registrarEvaluacion(s, ana, 8, "  Buen pressing  ");
+        Asistencia a = coach.registrarEvaluacion(s, ana, 4, "  Buen pressing  ");
 
         assertTrue(a.tieneEvaluacion());
-        assertEquals(8, a.getNota());
+        assertEquals(4, a.getNota());
         assertEquals("Buen pressing", a.getComentario());
     }
 
     @Test
-    void notaEnLosBordesDeCeroADiezEsValida() {
+    void notaEnLosBordesDeUnoACincoEsValida() {
         SesionesEntrenamiento s = sesion();
         s.convocar(ana);
         s.convocar(bruno);
         coach.registrarAsistencia(s, ana, "asistio");
         coach.registrarAsistencia(s, bruno, "asistio");
 
-        assertEquals(0, coach.registrarEvaluacion(s, ana, 0, "Muy flojo").getNota());
-        assertEquals(10, coach.registrarEvaluacion(s, bruno, 10, "Excelente").getNota());
+        assertEquals(1, coach.registrarEvaluacion(s, ana, 1, "Muy flojo").getNota());
+        assertEquals(5, coach.registrarEvaluacion(s, bruno, 5, "Excelente").getNota());
     }
 
     @Test
@@ -202,9 +216,10 @@ class EntrenamientoTest {
         s.convocar(ana);
         coach.registrarAsistencia(s, ana, "asistio");
 
-        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 11, "ok"));
+        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 6, "ok"));
+        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 0, "ok"));
         assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, -1, "ok"));
-        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 7, " "));
+        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 3, " "));
         assertFalse(s.getAsistencia(ana).tieneEvaluacion());
     }
 
@@ -215,8 +230,17 @@ class EntrenamientoTest {
         s.convocar(bruno);
         coach.registrarAsistencia(s, bruno, "fallo");
 
-        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, bruno, 5, "ok"));  // faltó
-        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 5, "ok"));    // sin asistencia
+        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, bruno, 5, "ok")); 
+        assertThrows(ClubException.class, () -> coach.registrarEvaluacion(s, ana, 5, "ok"));   
+    }
+
+    @Test
+    void quienLlegaTardeSiSePuedeEvaluar() {
+        SesionesEntrenamiento s = sesion();
+        s.convocar(ana);
+        coach.registrarAsistencia(s, ana, "tarde");
+
+        assertEquals(3, coach.registrarEvaluacion(s, ana, 3, "Llegó tarde pero cumplió").getNota());
     }
 
     // HU-10, HU-11, RF23 a RF25
@@ -229,11 +253,11 @@ class EntrenamientoTest {
 
         coach.registrarAsistencia(s, ana, "asistio");
         coach.registrarAsistencia(s, bruno, "fallo");
-        coach.registrarEvaluacion(s, ana, 9, "Gran sesión");
+        coach.registrarEvaluacion(s, ana, 5, "Gran sesión");
 
         assertEquals(2, s.getJugConvocados().size());
         assertNotNull(s.getAsistencia(ana));
-        assertEquals(9, s.getAsistencia(ana).getNota());
+        assertEquals(5, s.getAsistencia(ana).getNota());
         assertFalse(s.getAsistencia(bruno).tieneEvaluacion());
     }
 }

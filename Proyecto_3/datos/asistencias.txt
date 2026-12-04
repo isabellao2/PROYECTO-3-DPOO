@@ -1,45 +1,45 @@
-# idSesion;loginSocio;estado(ASISTIO/FALLO);nota(-1 si no hay);comentario
-1;a1;ASISTIO;8;Muy buen ritmo
+# idSesion;loginSocio;estado(ASISTIO/FALLO/TARDE);nota de 1 a 5 (-1 si no hay);comentario
+1;a1;ASISTIO;4;Muy buen ritmo
 1;a2;FALLO;-1;
-1;a3;ASISTIO;6;Debe mejorar la resistencia
+1;a3;ASISTIO;3;Debe mejorar la resistencia
 
-2;a1;ASISTIO;9;Gran liderazgo
+2;a1;ASISTIO;5;Gran liderazgo
 2;a2;FALLO;-1;
-2;a3;ASISTIO;7;Buen trabajo táctico
+2;a3;ASISTIO;4;Buen trabajo táctico
 2;a4;FALLO;-1;
-2;a5;ASISTIO;8;Muy constante
-2;a6;ASISTIO;6;Debe mejorar el pase
-2;a7;ASISTIO;7;Cumplió
-2;nuevo;ASISTIO;8;Se adaptó rápido
-3;a1;ASISTIO;9;Excelente
+2;a5;ASISTIO;4;Muy constante
+2;a6;ASISTIO;3;Debe mejorar el pase
+2;a7;ASISTIO;4;Cumplió
+2;nuevo;ASISTIO;4;Se adaptó rápido
+3;a1;ASISTIO;5;Excelente
 3;a2;FALLO;-1;
-3;a3;ASISTIO;7;Bien
+3;a3;ASISTIO;4;Bien
 3;a4;FALLO;-1;
-3;a5;ASISTIO;8;Buen ritmo
+3;a5;ASISTIO;4;Buen ritmo
 3;a6;FALLO;-1;
-3;a7;ASISTIO;7;Correcto
-3;nuevo;ASISTIO;8;Buena visión de juego
-4;a1;ASISTIO;10;Sobresaliente
-4;a2;ASISTIO;6;Le falta resistencia
-4;a3;ASISTIO;8;Mejoró la marca
+3;a7;ASISTIO;4;Correcto
+3;nuevo;ASISTIO;4;Buena visión de juego
+4;a1;ASISTIO;5;Sobresaliente
+4;a2;ASISTIO;3;Le falta resistencia
+4;a3;ASISTIO;4;Mejoró la marca
 4;a4;FALLO;-1;
-4;a5;ASISTIO;8;Constante
-4;a6;ASISTIO;6;Regular
-4;a7;ASISTIO;7;Bien
-4;nuevo;ASISTIO;8;Buen trabajo
-5;a1;ASISTIO;9;Muy bien
-5;a2;ASISTIO;6;Mejoró la actitud
-5;a3;ASISTIO;7;Bien
-5;a4;ASISTIO;5;Le cuesta el ritmo
-5;a5;ASISTIO;9;Excelente
-5;a6;ASISTIO;7;Mejoró
-5;a7;ASISTIO;8;Muy bien
-5;nuevo;ASISTIO;8;Constante
-6;a1;ASISTIO;9;Gran sesión
+4;a5;ASISTIO;4;Constante
+4;a6;ASISTIO;3;Regular
+4;a7;ASISTIO;4;Bien
+4;nuevo;ASISTIO;4;Buen trabajo
+5;a1;ASISTIO;5;Muy bien
+5;a2;ASISTIO;3;Mejoró la actitud
+5;a3;ASISTIO;4;Bien
+5;a4;ASISTIO;3;Le cuesta el ritmo
+5;a5;ASISTIO;5;Excelente
+5;a6;ASISTIO;4;Mejoró
+5;a7;ASISTIO;4;Muy bien
+5;nuevo;ASISTIO;4;Constante
+6;a1;ASISTIO;5;Gran sesión
 6;a2;FALLO;-1;
-6;a3;ASISTIO;7;Bien
-6;a4;ASISTIO;5;Debe concentrarse más
-6;a5;ASISTIO;8;Bien
+6;a3;ASISTIO;4;Bien
+6;a4;ASISTIO;3;Debe concentrarse más
+6;a5;ASISTIO;4;Bien
 6;a6;FALLO;-1;
-6;a7;ASISTIO;7;Correcto
-6;nuevo;ASISTIO;9;Excelente sesión
+6;a7;ASISTIO;4;Correcto
+6;nuevo;ASISTIO;5;Excelente sesión

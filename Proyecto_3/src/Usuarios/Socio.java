@@ -17,6 +17,7 @@ import DeporteIndividual.Reserva;
 import Partidos.EstadisticaPartido;
 import Partidos.Partido;
 import Torneos.BonoDescuento;
+import DeporteIndividual.EstadisticaDisciplina;
 
 
 public class Socio extends Usuario {
@@ -155,7 +156,31 @@ public class Socio extends Usuario {
         PartidoPractica partido = new PartidoPractica(d, this, rival, inicio.toLocalDate());
        reservarInstalacion(i, inicio, fin, 2, "SENCILLOS");
        partidosPractica.add(partido);
+       rival.partidosPractica.add(partido); 
        return partido;
+       
+   }
+
+   public Socio registrarResultadoPractica(PartidoPractica partido, EstadisticaDisciplina mia,
+           EstadisticaDisciplina delRival) throws ClubException {
+       if (partido == null || !partidosPractica.contains(partido)) {
+           throw new ClubException("Elige uno de tus partidos de práctica.");
+       }
+       if (partido.isJugado()) {
+           throw new ClubException("El resultado de este partido ya fue registrado.");
+       }
+       if (mia.getSets() < 0 || delRival.getSets() < 0) {
+           throw new ClubException("Los sets no pueden ser negativos.");
+       }
+       if (mia.getSets() == delRival.getSets()) {
+           throw new ClubException("En " + partido.getDisciplina().getNombre()
+                   + " no hay empates: un jugador debe ganar más sets que el otro.");
+       }
+       partido.agregarEstadistica(mia);
+       partido.agregarEstadistica(delRival);
+       Socio ganador = mia.getSets() > delRival.getSets() ? this : partido.rivalDe(this);
+       partido.actualizarRanking(ganador);
+       return ganador;
    }
 
    public PuntajeRanking obtenerRanking (DisciplinaIndividual d) throws ClubException {

@@ -9,6 +9,14 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 
+import DeporteConjunto.ComposicionEquipo;
+import DeporteConjunto.Equipo;
+import Partidos.EstadisticaBaloncesto;
+import Partidos.EstadisticaFutbol;
+import Partidos.EstadisticaPartido;
+import Partidos.EstadisticaVoleibol;
+import Partidos.PartidoInterno;
+import Paneles.PanelTabla;
 import DeporteIndividual.Instalacion;
 import Entrenamiento.Asistencia;
 import Entrenamiento.SesionesEntrenamiento;
@@ -53,7 +61,10 @@ public class VentanaEmpleado extends VentanaPrincipal {
             agregarOpcion("Entrenamiento", "Ver mis sesiones", verSesiones(e));
             agregarOpcion("Entrenamiento", "Registrar asistencia", asistencia(e));
             agregarOpcion("Entrenamiento", "Registrar evaluación de desempeño", evaluacion(e));
-            agregarOpcion("Entrenamiento", "Registrar tarjeta en un partido", tarjeta(e));
+            agregarOpcion("Partidos", "Verificar equipo para un partido", verificarEquipo());
+            agregarOpcion("Partidos", "Registrar partido interno", registrarPartido(e));
+            agregarOpcion("Partidos", "Registrar estadísticas de un jugador", estadisticaJugador(e));
+            agregarOpcion("Partidos", "Registrar tarjeta en un partido", tarjeta(e));
         } else if (empleado instanceof Fisioterapeuta) {
             Fisioterapeuta f = (Fisioterapeuta) empleado;
             agregarOpcion("Fisioterapia", "Registrar evaluación física", evaluacionFisica(f));
@@ -188,19 +199,22 @@ public class VentanaEmpleado extends VentanaPrincipal {
             Socio jugador = f.leerOpcion("jugador", Socio.class);
             String estado = f.leerOpcion("estado", String.class);
             entrenador.registrarAsistencia(sesion, jugador, estado);
-            return "Asistencia registrada: " + jugador.getLogin() + " -> " + estado;
+            return "Asistencia registrada para " + jugador.getLogin() + ".";  
         });
         formulario.agregarCombo("sesion", "Sesión", () -> sesiones(entrenador))
                 .agregarCombo("jugador", "Jugador convocado",
                         () -> convocados(formulario.valorElegido("sesion", SesionesEntrenamiento.class)))
-                .agregarCombo("estado", "Estado", () -> Opciones.textos(Asistencia.asistio, Asistencia.fallo))
+                .agregarCombo("estado", "Estado", () -> Arrays.asList(          
+                        new Opciones(Asistencia.asistio, "Asistió"),
+                        new Opciones(Asistencia.tarde, "Llegó tarde"),
+                        new Opciones(Asistencia.fallo, "Faltó")))
                 .alCambiar("sesion", "jugador");
         return formulario;
     }
 
     private PanelFormulario evaluacion(Entrenador entrenador) {
         PanelFormulario formulario = new PanelFormulario("Registrar evaluación de desempeño",
-                "Solo se evalúa a quien asistió. La nota va de 0 a 10.", "Registrar", f -> {
+                "Solo se evalúa a quien asistió o llegó tarde. La nota va de 1 a 5.", "Registrar", f -> {  
                     SesionesEntrenamiento sesion = f.leerOpcion("sesion", SesionesEntrenamiento.class);
                     Socio jugador = f.leerOpcion("jugador", Socio.class);
                     entrenador.registrarEvaluacion(sesion, jugador, f.leerEntero("nota"), f.leerTexto("comentario"));
@@ -209,7 +223,7 @@ public class VentanaEmpleado extends VentanaPrincipal {
         formulario.agregarCombo("sesion", "Sesión", () -> sesiones(entrenador))
                 .agregarCombo("jugador", "Jugador convocado",
                         () -> convocados(formulario.valorElegido("sesion", SesionesEntrenamiento.class)))
-                .agregarTexto("nota", "Nota (0 a 10)")
+                .agregarTexto("nota", "Nota (1 a 5)")                                                   
                 .agregarTexto("comentario", "Comentario")
                 .alCambiar("sesion", "jugador");
         return formulario;
@@ -232,6 +246,132 @@ public class VentanaEmpleado extends VentanaPrincipal {
                 .agregarCombo("tipo", "Tarjeta", () -> Opciones.textos("AMARILLA", "ROJA"))
                 .alCambiar("partido", "jugador");
         return formulario;
+    }
+    // =================================================================
+    // Partidos (P1: partidos internos, mínimo de habilitados y estadísticas por deporte)
+    // =================================================================
+
+    /** Equipo como texto para los combos: "Águilas (Fútbol, Mayores)". */
+    private static String nombreEquipo(Equipo e) {
+        return e.getNombre() + " (" + e.getDeporte().getNombre() + ", " + e.getCategoria().getNombre() + ")";
+    }
+
+    /** HU-ENT-02: ¿el equipo alcanza el mínimo de habilitados? Lista a los no disponibles con su motivo. */
+    private PanelFormulario verificarEquipo() {
+        PanelFormulario formulario = new PanelFormulario("Verificar equipo para un partido",
+                "Cuenta los jugadores habilitados (aptos y sin suspensión) y los compara con el mínimo del deporte.",
+                "Verificar", f -> {
+                    Equipo equipo = f.leerOpcion("equipo", Equipo.class);
+                    int habilitados = equipo.contarHabilitados();
+                    int minimo = equipo.getDeporte().getNumeroMinimoJugadores();
+                    String resumen = equipo.getNombre() + " tiene " + habilitados + " jugadores habilitados (mínimo en "
+                            + equipo.getDeporte().getNombre() + ": " + minimo + ").";
+                    if (!equipo.cumpleMinimoJugadores()) {
+                        throw new IllegalArgumentException("El partido NO puede jugarse. " + resumen);
+                    }
+                    return "El partido puede jugarse. " + resumen;
+                })
+                .agregarCombo("equipo", "Equipo", () -> Opciones.de(club.getEquipos(), VentanaEmpleado::nombreEquipo));
+        PanelTabla<ComposicionEquipo> nomina = new PanelTabla<ComposicionEquipo>("Nómina del equipo", () -> {
+            Equipo e = formulario.valorElegido("equipo", Equipo.class);
+            return e == null ? new ArrayList<ComposicionEquipo>() : e.getComposicion();
+        })
+                .columna("Jugador", c -> c.getJugador().getLogin())
+                .columna("Posición", ComposicionEquipo::getPosicion)
+                .columna("Camiseta", ComposicionEquipo::getNumeroCamiseta)
+                .columna("Estado", c -> c.estaHabilitado() ? "Habilitado" : "No habilitado")
+                .columna("Motivo", c -> c.estaHabilitado() ? "-" : c.motivoInhabilitacion());
+        return formulario.conRegistro(nomina);
+    }
+
+    private PanelFormulario registrarPartido(Entrenador entrenador) {
+        PanelFormulario formulario = new PanelFormulario("Registrar partido interno",
+                "Los dos equipos deben ser del mismo deporte y categoría y tener el mínimo de habilitados. "
+                        + "Juegan automáticamente los habilitados de cada equipo.", "Registrar", f -> {
+                    Equipo local = f.leerOpcion("local", Equipo.class);
+                    Equipo visitante = f.leerOpcion("visitante", Equipo.class);
+                    PartidoInterno partido = entrenador.registrarPartidoInterno(local, visitante, f.leerFecha("fecha"),
+                            f.leerEntero("goles_local"), f.leerEntero("goles_visitante"));
+                    club.agregarPartido(partido);
+                    return "Partido registrado: " + local.getNombre() + " " + partido.getMarcadorLocal() + " - "
+                            + partido.getMarcadorVisitante() + " " + visitante.getNombre() + ". Jugaron "
+                            + partido.getParticipantes().size() + " jugadores. Ya puedes registrar sus estadísticas.";
+                })
+                .agregarCombo("local", "Equipo local", () -> Opciones.de(club.getEquipos(), VentanaEmpleado::nombreEquipo));
+        formulario.agregarCombo("visitante", "Equipo visitante", () -> {
+            // solo equipos del mismo deporte y categoría que el local
+            Equipo local = formulario.valorElegido("local", Equipo.class);
+            List<Equipo> rivales = new ArrayList<>();
+            for (Equipo e : club.getEquipos()) {
+                if (local != null && e != local && e.getDeporte().equals(local.getDeporte())
+                        && e.getCategoria().getNombre().equals(local.getCategoria().getNombre())) {
+                    rivales.add(e);
+                }
+            }
+            return Opciones.de(rivales, VentanaEmpleado::nombreEquipo);
+        })
+                .agregarTexto("fecha", "Fecha (AAAA-MM-DD)")
+                .agregarTexto("goles_local", "Marcador local (en voleibol, sets)")
+                .agregarTexto("goles_visitante", "Marcador visitante (en voleibol, sets)")
+                .alCambiar("local", "visitante");
+        PanelTabla<Partido> partidos = new PanelTabla<Partido>("Partidos internos", club::getPartidos)
+                .columna("Fecha", p -> new java.text.SimpleDateFormat("yyyy-MM-dd").format(p.getFecha()))
+                .columna("Deporte", p -> p.getDeporte().getNombre())
+                .columna("Local", p -> equipoDe(p, 0))
+                .columna("Resultado", p -> p.getMarcadorLocal() + " - " + p.getMarcadorVisitante())
+                .columna("Visitante", p -> equipoDe(p, 1))
+                .columna("Jugadores", p -> p.getParticipantes().size());
+        return formulario.conRegistro(partidos);
+    }
+
+    private static String equipoDe(Partido p, int i) {
+        if (p instanceof PartidoInterno && ((PartidoInterno) p).getEquiposParticipantes().size() > i) {
+            return ((PartidoInterno) p).getEquiposParticipantes().get(i).getNombre();
+        }
+        return "-";
+    }
+
+    private PanelFormulario estadisticaJugador(Entrenador entrenador) {
+        PanelFormulario formulario = new PanelFormulario("Registrar estadísticas de un jugador",
+                "Fútbol: goles y asistencias · Baloncesto: puntos y rebotes · Voleibol: aces y bloqueos.",
+                "Guardar", f -> {
+                    Partido partido = f.leerOpcion("partido", Partido.class);
+                    Socio jugador = f.leerOpcion("jugador", Socio.class);
+                    entrenador.registrarEstadistica(partido, jugador, f.leerEntero("valor1"), f.leerEntero("valor2"));
+                    return "Estadísticas guardadas para " + jugador.getLogin() + ".";
+                })
+                .agregarCombo("partido", "Partido", () -> Opciones.de(club.getPartidos(), Descripcion::partido));
+        formulario.agregarCombo("jugador", "Jugador", () -> {
+            Partido p = formulario.valorElegido("partido", Partido.class);
+            return p == null ? new ArrayList<Opciones>() : Opciones.de(p.getParticipantes(), Socio::getLogin);
+        })
+                .agregarTexto("valor1", "Goles / puntos / aces")
+                .agregarTexto("valor2", "Asistencias / rebotes / bloqueos")
+                .alCambiar("partido", "jugador");
+        PanelTabla<EstadisticaPartido> registradas = new PanelTabla<EstadisticaPartido>("Estadísticas del partido", () -> {
+            Partido p = formulario.valorElegido("partido", Partido.class);
+            return p == null ? new ArrayList<EstadisticaPartido>() : p.getEstadisticas();
+        })
+                .columna("Jugador", e -> e.getSocio().getLogin())
+                .columna("Detalle", VentanaEmpleado::detalleEstadistica);
+        return formulario.conRegistro(registradas);
+    }
+
+    private static String detalleEstadistica(EstadisticaPartido e) {
+        if (e instanceof EstadisticaFutbol) {
+            EstadisticaFutbol f = (EstadisticaFutbol) e;
+            return f.getGoles() + " goles, " + f.getAsistencias() + " asistencias, " + f.getTarjetasAmarillas()
+                    + " amarillas" + (f.isTarjetasRojas() ? ", roja" : "");
+        }
+        if (e instanceof EstadisticaBaloncesto) {
+            EstadisticaBaloncesto b = (EstadisticaBaloncesto) e;
+            return b.getPuntos() + " puntos, " + b.getRebotes() + " rebotes";
+        }
+        if (e instanceof EstadisticaVoleibol) {
+            EstadisticaVoleibol v = (EstadisticaVoleibol) e;
+            return v.getAces() + " aces, " + v.getBloques() + " bloqueos";
+        }
+        return "-";
     }
 
     /** Sesiones del entrenador, para los combos. */
@@ -271,5 +411,7 @@ public class VentanaEmpleado extends VentanaPrincipal {
                     "Sin registros médicos para " + jugador.getLogin() + ".", r -> "  " + r);
         }).agregarCombo("jugador", "Jugador", () -> Opciones.de(club.getSocios(), Socio::getLogin));
     }
+
+
 }
 

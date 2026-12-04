@@ -26,6 +26,7 @@ import TiendaCafeteria.Snack;
 import TiendaCafeteria.Venta;
 import Usuarios.Socio;
 import club.Club;
+import Torneos.BonoDescuento;
 
 // arma el pedido, confirma los alérgenos y llama a {@code Cafeteria.vender}. 
 public class PanelCompraCafeteria extends JPanel implements Actualizar {
@@ -41,8 +42,12 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
     private final JComboBox<Opciones> snacks = new JComboBox<>();
     private final JTextField propina = new JTextField(8);
     private final JLabel propinaSugerida = new JLabel(" ");
+    private final JTextField puntos = new JTextField(6);
+    private final JLabel puntosActuales = new JLabel();
+    private final JComboBox<Opciones> bonos = new JComboBox<>();
     private final JTextArea resumenPedido = new JTextArea(6, 40);
     private final JTextArea salida = new JTextArea();
+    
 
     public PanelCompraCafeteria(Club club, Socio socio) {
         this.club = club;
@@ -88,6 +93,13 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
         fila3.add(new JLabel("Propina:"));
         fila3.add(propina);
         fila3.add(propinaSugerida);
+        JPanel filaDescuento = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filaDescuento.add(new JLabel("Puntos a usar (opcional):"));
+        filaDescuento.add(puntos);
+        filaDescuento.add(puntosActuales);
+        filaDescuento.add(new JLabel("   o bono de torneo:"));
+        filaDescuento.add(bonos);
+
         JPanel fila4 = new JPanel(new FlowLayout(FlowLayout.LEFT));
         fila4.add(vaciar);
         fila4.add(comprar);
@@ -102,6 +114,7 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
         arriba.add(fila1);
         arriba.add(fila2);
         arriba.add(fila3);
+        arriba.add(filaDescuento);
         arriba.add(fila4);
 
         resumenPedido.setEditable(false);
@@ -131,6 +144,14 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
                 + (s.tieneAlergenos() ? " (alérgenos: " + s.getAlergenos() + ")" : ""))) {
             snacks.addItem(o);
         }
+        bonos.removeAllItems();
+        bonos.addItem(new Opciones(null, "Sin bono"));
+        for (BonoDescuento b : socio.getBonosDisponibles()) {
+            if (!b.isUsado()) {
+                bonos.addItem(new Opciones(b, "$" + (long) b.getValor() + " (de " + b.getOrigenTorneo() + ")"));
+            }
+        }
+        puntosActuales.setText("Tienes " + socio.getPuntosFidelidad() + " puntos");
         mostrarPedido();
     }
 
@@ -178,7 +199,7 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
         }
     }
 
-    private void comprar() {
+        private void comprar() {
         try {
             if (bebidasElegidas.isEmpty() && snacksElegidos.isEmpty()) {
                 ventanaAvisos.error(this, "Agrega al menos una bebida o un snack.");
@@ -196,18 +217,37 @@ public class PanelCompraCafeteria extends JPanel implements Actualizar {
                     return;
                 }
             }
+            
+            Opciones opcionBono = (Opciones) bonos.getSelectedItem();
+            BonoDescuento bono = (opcionBono == null) ? null : (BonoDescuento) opcionBono.getValor();
 
+            
             Venta venta = cafe.vender(socio, new ArrayList<>(bebidasElegidas), new ArrayList<>(snacksElegidos),
-                    leerPropina(), confirmados, LocalDateTime.now());
+                    leerPropina(), confirmados, LocalDateTime.now(), leerPuntos(), bono);
 
-            salida.setText("Compra realizada. Total: $" + (long) venta.calcularTotal()
+        
+            salida.setText("Compra realizada. Descuento: $" + (long) venta.getDescuento()
+                    + "  Total: $" + (long) venta.calcularTotal()
                     + "\nPuntos actuales: " + socio.getPuntosFidelidad());
             bebidasElegidas.clear();
             snacksElegidos.clear();
             propina.setText("");
-            mostrarPedido();
+            puntos.setText(""); 
+            actualizar();        
         } catch (RuntimeException ex) {
             ventanaAvisos.error(this, ex);
+        }
+    }
+
+    private int leerPuntos() {
+        String texto = puntos.getText().trim();
+        if (texto.isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Los puntos deben ser un número entero, por ejemplo 50.");
         }
     }
 }

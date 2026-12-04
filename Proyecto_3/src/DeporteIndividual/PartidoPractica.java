@@ -92,6 +92,23 @@ public class PartidoPractica {
         jugado = true;
     }
 
+        public Socio rivalDe(Socio jugador) {
+        return jugadores.get(0) == jugador ? jugadores.get(1) : jugadores.get(0);
+    }
+
+    public boolean esTenisDeMesa() {
+        return disciplina.getNombre().toLowerCase().contains("mesa");
+    }
+
+    public int setsDe(Socio jugador) {
+        for (EstadisticaDisciplina e : estadisticas) {
+            if (e.getJugador() == jugador) {
+                return e.getSets();
+            }
+        }
+        return -1;
+    }
+
     public List<Socio> getJugadores() {
         return Collections.unmodifiableList(jugadores);
     }

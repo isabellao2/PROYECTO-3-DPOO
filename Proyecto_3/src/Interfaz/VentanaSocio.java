@@ -1,6 +1,7 @@
 package Interfaz;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import DeporteConjunto.ComposicionEquipo;
 import DeporteConjunto.DeporteConjunto;
@@ -10,6 +11,13 @@ import DeporteIndividual.Instalacion;
 import Partidos.EstadisticaPartido;
 import Usuarios.Socio;
 import club.Club;
+
+import DeporteIndividual.EstadisticaDisciplina;
+import DeporteIndividual.EstadisticaTenisMesa;
+import DeporteIndividual.EstadisticaTenisPadel;
+import DeporteIndividual.InscripcionIndividual;
+import DeporteIndividual.PartidoPractica;
+import Paneles.PanelTabla;
 
 import Paneles.PanelCompraCafeteria;
 import Paneles.PanelCompraTienda;
@@ -32,18 +40,23 @@ public class VentanaSocio extends VentanaPrincipal {
         this.club = sesion.getClub();
         this.socio = socio;
 
-        agregarOpcion("Comprar en la tienda", new PanelCompraTienda(club, socio));
-        agregarOpcion("Comprar en la cafetería", new PanelCompraCafeteria(club, socio));
-        agregarOpcion("Reservar una instalación", reservar());
-        agregarOpcion("Inscribirme a una disciplina", inscribirDisciplina());
-        agregarOpcion("Inscribirme a un equipo", inscribirEquipo());
-        agregarOpcion("Ver si estoy habilitado", habilitacion());
-        agregarOpcion("Ver mis estadísticas", estadisticas());
-        agregarOpcion("Ver mi historial de compras", PanelesComunes.historialDeCompras(socio));
-        agregarOpcion("Ver mis puntos", puntos());
-        agregarOpcion("Ver torneos", PanelesComunes.verTorneos(club));
-        agregarOpcion("Inscribirme a un torneo", PanelesComunes.inscribirseEnTorneo(club, socio));
-        agregarOpcion("Retirarme de un torneo", PanelesComunes.retirarseDeTorneo(club, socio));
+        agregarOpcion("Tienda y cafetería", "Comprar en la tienda", new PanelCompraTienda(club, socio));
+        agregarOpcion("Tienda y cafetería", "Comprar en la cafetería", new PanelCompraCafeteria(club, socio));
+        agregarOpcion("Tienda y cafetería", "Mi historial de compras", PanelesComunes.historialDeCompras(socio));
+        agregarOpcion("Tienda y cafetería", "Mis puntos", puntos());
+
+        agregarOpcion("Deportes individuales", "Inscribirme a una disciplina", inscribirDisciplina());
+        agregarOpcion("Deportes individuales", "Reservar una instalación", reservar());
+        agregarOpcion("Deportes individuales", "Programar partido de práctica", programarPractica());
+        agregarOpcion("Deportes individuales", "Registrar resultado de práctica", registrarResultadoPractica());
+
+        agregarOpcion("Equipos", "Inscribirme a un equipo", inscribirEquipo());
+        agregarOpcion("Equipos", "¿Estoy habilitado?", habilitacion());
+        agregarOpcion("Equipos", "Mis estadísticas", estadisticas());
+
+        agregarOpcion("Torneos", "Ver torneos", PanelesComunes.verTorneos(club));
+        agregarOpcion("Torneos", "Inscribirme a un torneo", PanelesComunes.inscribirseEnTorneo(club, socio));
+        agregarOpcion("Torneos", "Retirarme de un torneo", PanelesComunes.retirarseDeTorneo(club, socio));
         abrir();
     }
 
@@ -69,10 +82,12 @@ public class VentanaSocio extends VentanaPrincipal {
             socio.inscribirseEnDisciplina(d, f.leerOpcion("nivel", String.class));
             return "Inscripción realizada en " + d.getNombre() + ".";
         })
-                .agregarCombo("disciplina", "Disciplina", () -> Opciones.de(club.getDisciplinas(), DisciplinaIndividual::getNombre));
+                .agregarCombo("disciplina", "Disciplina", () -> Opciones.de(club.getDisciplinas(), DisciplinaIndividual::getNombre))
+                .agregarCombo("nivel", "Nivel", () -> Opciones.textos("PRINCIPIANTE", "INTERMEDIO", "AVANZADO"));
 
     }
-        private PanelFormulario inscribirEquipo() {
+
+    private PanelFormulario inscribirEquipo() {
         return new PanelFormulario("Inscribirme a un equipo",
                 "Solo puedes estar en un equipo por deporte y debes cumplir la edad de la categoría.", "Inscribirme", f -> {
                     Equipo equipo = f.leerOpcion("equipo", Equipo.class);
@@ -83,6 +98,123 @@ public class VentanaSocio extends VentanaPrincipal {
                         e -> e.getNombre() + " (" + e.getDeporte().getNombre() + ", " + e.getCategoria().getNombre() + ")"))
                 .agregarTexto("posicion", "Posición (ej: portero, delantero)")
                 .agregarTexto("camiseta", "Número de camiseta (1 a 99)");
+    }
+
+
+    private List<DisciplinaIndividual> misDisciplinas() {
+        List<DisciplinaIndividual> mias = new ArrayList<>();
+        for (DisciplinaIndividual d : club.getDisciplinas()) {
+            if (d.estaInscrito(socio)) {
+                mias.add(d);
+            }
+        }
+        return mias;
+    }
+
+    private PanelFormulario programarPractica() {
+        PanelFormulario formulario = new PanelFormulario("Programar partido de práctica",
+                "Solo puedes jugar contra alguien de tu mismo nivel o de un nivel contiguo. "
+                        + "El sistema reserva la cancha o mesa por ti.", "Programar", f -> {
+                    DisciplinaIndividual d = f.leerOpcion("disciplina", DisciplinaIndividual.class);
+                    Socio rival = f.leerOpcion("rival", Socio.class);
+                    Instalacion ins = f.leerOpcion("instalacion", Instalacion.class);
+                    java.time.LocalDateTime inicio = f.leerFechaHora("inicio");
+                    int minutos = f.leerEntero("duracion");
+                    if (minutos <= 0) {
+                        throw new IllegalArgumentException("La duración debe ser mayor a 0 minutos.");
+                    }
+                    socio.programarPartidoPractica(rival, d, ins, inicio, inicio.plusMinutes(minutos));
+                    return "Práctica de " + d.getNombre() + " contra " + rival.getLogin() + " programada para el "
+                            + inicio.toLocalDate() + " a las " + inicio.toLocalTime() + " en " + ins.getNombre() + ".";
+                })
+                .agregarCombo("disciplina", "Disciplina", () -> Opciones.de(misDisciplinas(), DisciplinaIndividual::getNombre));
+       
+        formulario
+                .agregarCombo("rival", "Rival", () -> rivalesPosibles(
+                        formulario.valorElegido("disciplina", DisciplinaIndividual.class)))
+                .agregarCombo("instalacion", "Cancha o mesa", () -> {
+                    DisciplinaIndividual d = formulario.valorElegido("disciplina", DisciplinaIndividual.class);
+                    return d == null ? new ArrayList<Opciones>() : Opciones.de(d.getInstalaciones(), Instalacion::getNombre);
+                })
+                .agregarTexto("inicio", "Inicio (AAAA-MM-DD HH:MM)")
+                .agregarTexto("duracion", "Duración (minutos)")
+                .alCambiar("disciplina", "rival", "instalacion");
+        return formulario.conRegistro(misPracticas());
+    }
+
+    private List<Opciones> rivalesPosibles(DisciplinaIndividual d) {
+        List<Opciones> opciones = new ArrayList<>();
+        if (d == null) {
+            return opciones;
+        }
+        for (InscripcionIndividual ins : d.getInscripciones()) {
+            if (ins.getSocio() != socio) {
+                opciones.add(new Opciones(ins.getSocio(), ins.getSocio().getLogin() + " (" + ins.getNivel() + ")"));
+            }
+        }
+        return opciones;
+    }
+
+    private PanelFormulario registrarResultadoPractica() {
+        return new PanelFormulario("Registrar resultado de práctica",
+                "Gana quien tenga más sets. Al guardar se actualiza el ranking ELO de los dos jugadores. "
+                        + "En tenis de mesa, 'Games o puntos' son los puntos totales y aces/errores se dejan vacíos.",
+                "Guardar resultado", f -> {
+                    PartidoPractica partido = f.leerOpcion("partido", PartidoPractica.class);
+                    Socio rival = partido.rivalDe(socio);
+                    EstadisticaDisciplina mia = estadisticaPractica(f, partido, socio, "mis");
+                    EstadisticaDisciplina suya = estadisticaPractica(f, partido, rival, "rival");
+                    Socio ganador = socio.registrarResultadoPractica(partido, mia, suya);
+                    int elo = socio.obtenerRanking(partido.getDisciplina()).getElo();
+                    return (ganador == socio ? "¡Ganaste!" : "Ganó " + ganador.getLogin() + ".")
+                            + " Tu ranking ELO en " + partido.getDisciplina().getNombre() + " ahora es " + elo + ".";
+                })
+                .agregarCombo("partido", "Partido pendiente", () -> {
+                    List<PartidoPractica> pendientes = new ArrayList<>();
+                    for (PartidoPractica p : socio.getPartidosPractica()) {
+                        if (!p.isJugado()) {
+                            pendientes.add(p);
+                        }
+                    }
+                    return Opciones.de(pendientes, p -> p.getFecha() + " · " + p.getDisciplina().getNombre()
+                            + " vs " + p.rivalDe(socio).getLogin());
+                })
+                .agregarTexto("mis_sets", "Mis sets ganados")
+                .agregarTexto("rival_sets", "Sets ganados por el rival")
+                .agregarTexto("mis_games", "Mis games o puntos")
+                .agregarTexto("rival_games", "Games o puntos del rival")
+                .agregarTexto("mis_aces", "Mis aces (solo tenis)")
+                .agregarTexto("rival_aces", "Aces del rival (solo tenis)")
+                .agregarTexto("mis_errores", "Mis errores no forzados (solo tenis)")
+                .agregarTexto("rival_errores", "Errores no forzados del rival (solo tenis)")
+                .conRegistro(misPracticas());
+    }
+
+    private EstadisticaDisciplina estadisticaPractica(PanelFormulario f, PartidoPractica partido, Socio jugador,
+            String quien) {
+        int sets = f.leerEntero(quien + "_sets");
+        int games = enteroOpcional(f, quien + "_games");
+        if (partido.esTenisDeMesa()) {
+            return new EstadisticaTenisMesa(jugador, sets, games);
+        }
+        return new EstadisticaTenisPadel(jugador, sets, games, enteroOpcional(f, quien + "_aces"),
+                enteroOpcional(f, quien + "_errores"));
+    }
+
+   
+    private int enteroOpcional(PanelFormulario f, String clave) {
+        return f.leerTextoOpcional(clave) == null ? 0 : f.leerEntero(clave);
+    }
+
+    private PanelTabla<PartidoPractica> misPracticas() {
+        return new PanelTabla<PartidoPractica>("Mis partidos de práctica", socio::getPartidosPractica)
+                .columna("Fecha", PartidoPractica::getFecha)
+                .columna("Disciplina", p -> p.getDisciplina().getNombre())
+                .columna("Rival", p -> p.rivalDe(socio).getLogin())
+                .columna("Estado", p -> p.isJugado() ? "Jugado" : "Pendiente")
+                .columna("Sets", p -> p.isJugado() ? p.setsDe(socio) + " - " + p.setsDe(p.rivalDe(socio)) : "-")
+                .columna("Resultado", p -> !p.isJugado() ? "-"
+                        : p.setsDe(socio) > p.setsDe(p.rivalDe(socio)) ? "Ganaste" : "Perdiste");
     }
 
     private PanelFormulario habilitacion() {

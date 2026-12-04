@@ -20,10 +20,17 @@ public final class PanelesComunes {
         return Opciones.de(club.getTorneos(), Descripcion::torneo);
     }
 
-    public static PanelFormulario verTorneos(Club club) {
-        return new PanelFormulario("Torneos", "Todos los torneos del club.", "Actualizar",
-                f -> Descripcion.lista(club.getTorneos(), "No hay torneos creados.", Descripcion::torneo))
-                .ejecutarAlMostrar();
+    public static PanelTabla<Torneo> verTorneos(Club club) {
+        return new PanelTabla<Torneo>("Torneos", club::getTorneos)
+                .columna("Nombre", Torneo::getNombre)
+                .columna("Tipo", Torneo::getTipo)
+                .columna("Modalidad", Torneo::getModalidad)
+                .columna("Deporte", t -> t.getDeporte() + " " + t.getCategoria())
+                .columna("Fecha", Torneo::getFecha)
+                .columna("Estado", Torneo::getEstado)
+                .columna("Inscritos", t -> t.getInscripciones().size() + " / " + t.getCupos())
+                .columna("Tarifa", t -> t.getTarifa() == 0 ? "Gratis" : Descripcion.pesos(t.getTarifa()))
+                .comoPagina("Todos los torneos del club. Haz clic en un encabezado para ordenar.");
     }
 
     /** Inscripción individual o de dobles. Las reglas (cupos, turnos, estado del torneo) las valida {@code Torneo}. */
