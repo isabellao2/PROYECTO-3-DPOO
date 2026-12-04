@@ -5,6 +5,14 @@ import DeporteIndividual.DisciplinaIndividual;
 import DeporteIndividual.Instalacion;
 import Excepciones.PersistenciaException;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.time.LocalDateTime;
+import DeporteIndividual.Reserva;
+import DeporteIndividual.InscripcionIndividual;
+import Usuarios.Socio;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -67,6 +75,93 @@ public class PersistenciaDeporteIndividual {
                     throw ex;
                 } catch (RuntimeException ex) {
                     throw new PersistenciaException("Instalación inválida en \"" + linea + "\": " + ex.getMessage());
+                }
+            }
+        }
+    }
+
+    public void cargarInscripciones(Club club, String carpeta) throws IOException, PersistenciaException {
+        File archivo = new File(carpeta + "/inscripciones.txt");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = reader.readLine()) != null) {
+                linea = linea.trim();
+                if (linea.isEmpty() || linea.startsWith("#")) {
+                    continue;
+                }
+                String[] p = linea.split(SEPARADOR);
+                try {
+                    Socio socio = club.buscarSocio(p[0].trim());
+                    DisciplinaIndividual d = club.buscarDisciplina(p[1].trim());
+                    if (socio == null || d == null) {
+                        throw new PersistenciaException("Inscripción con socio o disciplina inexistente: " + linea);
+                    }
+                    socio.inscribirseEnDisciplina(d, p[2].trim());
+                    socio.obtenerRanking(d).restaurarElo(Integer.parseInt(p[3].trim()));
+                } catch (PersistenciaException ex) {
+                    throw ex;
+                } catch (RuntimeException ex) {
+                    throw new PersistenciaException("Inscripción inválida en \"" + linea + "\": " + ex.getMessage());
+                }
+            }
+        }
+    }
+
+    public void guardarInscripciones(Club club, String carpeta) throws IOException, PersistenciaException {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(carpeta + "/inscripciones.txt"))) {
+            escritor.println("# loginSocio;disciplina;nivel(PRINCIPIANTE/INTERMEDIO/AVANZADO);elo");
+            for (Socio s : club.getSocios()) {
+                for (InscripcionIndividual ins : s.getInscripciones()) {
+                    int elo = s.obtenerRanking(ins.getDisciplina()).getElo();
+                    escritor.println(s.getLogin() + SEPARADOR + ins.getDisciplina().getNombre() + SEPARADOR
+                            + ins.getNivel() + SEPARADOR + elo);
+                }
+            }
+        }
+    }
+
+    public void cargarReservas(Club club, String carpeta) throws IOException, PersistenciaException {
+        File archivo = new File(carpeta + "/reservas.txt");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = reader.readLine()) != null) {
+                linea = linea.trim();
+                if (linea.isEmpty() || linea.startsWith("#")) {
+                    continue;
+                }
+                String[] p = linea.split(SEPARADOR);
+                try {
+                    Socio socio = club.buscarSocio(p[0].trim());
+                    Instalacion inst = club.buscarInstalacion(p[1].trim());
+                    if (socio == null || inst == null) {
+                        throw new PersistenciaException("Reserva con socio o instalación inexistente: " + linea);
+                    }
+                    Reserva r = new Reserva(LocalDateTime.parse(p[2].trim()), LocalDateTime.parse(p[3].trim()),
+                            Integer.parseInt(p[4].trim()), p[5].trim(), socio, inst);
+                    socio.cargarReservaGuardada(r);
+                } catch (PersistenciaException ex) {
+                    throw ex;
+                } catch (RuntimeException ex) {
+                    throw new PersistenciaException("Reserva inválida en \"" + linea + "\": " + ex.getMessage());
+                }
+            }
+        }
+    }
+
+    public void guardarReservas(Club club, String carpeta) throws IOException, PersistenciaException {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(carpeta + "/reservas.txt"))) {
+            escritor.println("# loginSocio;instalacion;inicio(AAAA-MM-DDTHH:mm);fin;numeroJugadores;modalidad");
+            for (Socio s : club.getSocios()) {
+                for (Reserva r : s.getReservas()) {
+                    escritor.println(s.getLogin() + SEPARADOR + r.getInstalacion().getNombre() + SEPARADOR
+                            + r.getInicio() + SEPARADOR + r.getFin() + SEPARADOR
+                            + r.getNumeroJugadores() + SEPARADOR + r.getModalidad());
                 }
             }
         }

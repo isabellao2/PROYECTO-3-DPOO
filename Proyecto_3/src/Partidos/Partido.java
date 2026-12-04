@@ -114,7 +114,7 @@ public abstract class Partido {
             return false;
         }
         
-        String nombreDeporte = this.deporte.getNombre().toLowerCase();
+        String nombreDeporte = DeporteConjunto.normalizar(this.deporte.getNombre());
         
         // Validar según el deporte del partido
         if (nombreDeporte.contains("futbol") && estadistica instanceof EstadisticaFutbol) {

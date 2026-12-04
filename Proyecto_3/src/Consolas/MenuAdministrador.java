@@ -499,7 +499,7 @@ public class MenuAdministrador {
         if (eleccion == 0) {
             return;
         }
-        // Torneo valida deporte, categoría y mínimo de jugadores
+        torneo.liberarSiCorresponde(LocalDate.now());
         torneo.inscripcionEquipos(equipos.get(eleccion - 1), false);
         System.out.println("Equipo inscrito.");
     }

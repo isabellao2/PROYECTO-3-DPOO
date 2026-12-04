@@ -65,6 +65,12 @@ public class PersistenciaUsuarios {
                     Administrador nuevoAdmin = new Administrador(login, password);
                     seneca.agregarUsuario(nuevoAdmin);
                 }
+                else if (tipoUsuario.equals("ESTUDIANTE")){
+                    seneca.agregarUsuario(new Estudiante(login, password, partes[3]));
+                }
+                else if (tipoUsuario.equals("EXTERNO")){
+                    seneca.agregarUsuario(new PersonaExterna(login, password, partes[3]));
+                }
                 else{
                     throw new PersistenciaException("No se pudo leer el archivo");
                 }
@@ -94,6 +100,14 @@ public class PersistenciaUsuarios {
                     Administrador admin = (Administrador) usuario;
                     String linea = "ADMIN" + SEPARADOR + admin.getLogin()+ SEPARADOR + admin.getContraseña();
                     escritor.println(linea);
+                }
+                else if (usuario instanceof Estudiante){
+                    Estudiante est = (Estudiante) usuario;
+                    escritor.println("ESTUDIANTE" + SEPARADOR + est.getLogin() + SEPARADOR + est.getContraseña() + SEPARADOR + est.getCarnet() + SEPARADOR + "0");
+                }
+                else if (usuario instanceof PersonaExterna){
+                    PersonaExterna ext = (PersonaExterna) usuario;
+                    escritor.println("EXTERNO" + SEPARADOR + ext.getLogin() + SEPARADOR + ext.getContraseña() + SEPARADOR + ext.getContacto() + SEPARADOR + "0");
                 }
                 else{
                     throw new PersistenciaException("Usuario no soportado: "+ usuario.getLogin());

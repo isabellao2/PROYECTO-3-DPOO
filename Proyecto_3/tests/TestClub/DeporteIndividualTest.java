@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import DeporteIndividual.EstadisticaTenisMesa;
+import DeporteIndividual.EstadisticaTenisPadel;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +23,7 @@ import DeporteIndividual.PuntajeRanking;
 import DeporteIndividual.Reserva;
 import Excepciones.ClubException;
 import Usuarios.Socio;
+
 
 class DeporteIndividualTest {
 
@@ -253,7 +258,7 @@ class DeporteIndividualTest {
         ana.reservarInstalacion(t1, hora(10, 0), hora(11, 0), 2, "SENCILLOS");
 
         assertThrows(ClubException.class,
-                () -> ana.reservarInstalacion(p1, hora(10, 30), hora(11, 30), 2, "SENCILLOS"));
+                  () -> ana.reservarInstalacion(p1, hora(10, 30), hora(11, 30), 4, "DOBLES"));
         assertEquals(1, ana.getReservas().size());
     }
 
@@ -263,7 +268,7 @@ class DeporteIndividualTest {
         ana.registrarBebidaCaliente(hora(9, 50));
 
         assertThrows(ClubException.class,
-                () -> ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 2, "SENCILLOS"));
+              () -> ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 4, "DOBLES"));
         assertTrue(ana.getReservas().isEmpty());
     }
 
@@ -274,13 +279,13 @@ class DeporteIndividualTest {
         assertEquals(1, ana.getReservas().size());
 
         ana.registrarBebidaCaliente(hora(11, 0));   
-        ana.reservarInstalacion(p1, hora(12, 0), hora(13, 0), 2, "SENCILLOS");
+        ana.reservarInstalacion(p1, hora(12, 0), hora(13, 0), 4, "DOBLES");
         assertEquals(2, ana.getReservas().size());
     }
 
     @Test
     void bebidaCaliente_estarJugandoOAPuntoDeEmpezarEnPadelRestringe() {
-        ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 2, "SENCILLOS");
+        ana.reservarInstalacion(p1, hora(10, 0), hora(11, 0), 4, "DOBLES");
 
         assertTrue(ana.estaEnInstalacionRestringida(hora(10, 30)));
         assertTrue(ana.estaEnInstalacionRestringida(hora(9, 45)));
@@ -325,5 +330,287 @@ class DeporteIndividualTest {
 
         assertEquals(1015, bruno.obtenerRanking(tenis).getElo());
         assertEquals(985, ana.obtenerRanking(tenis).getElo());
+    }
+        // ---------- Pruebas adicionales: Instalacion y Reserva ----------
+
+    @Test
+    void padelSoloAceptaDoblesConCuatroJugadores() {
+        assertTrue(p1.aceptaModalidad("DOBLES", 4));
+        assertFalse(p1.aceptaModalidad("DOBLES", 2));
+        assertFalse(p1.aceptaModalidad("SENCILLOS", 2));
+    }
+
+    @Test
+    void practicaEnPadelSeRechazaYNoQuedaReserva() {
+        Socio ines = new Socio("ines", "1234", 20);
+        ines.inscribirseEnDisciplina(padel, "Principiante");
+
+        assertThrows(ClubException.class,
+                () -> ana.programarPartidoPractica(ines, padel, p1, hora(10, 0), hora(11, 0)));
+        assertTrue(ana.getReservas().isEmpty());
+    }
+
+    @Test
+    void instalacionRechazaDatosInvalidos() {
+        assertThrows(ClubException.class, () -> new Instalacion(" ", "Cancha de tenis", 4, false));
+        assertThrows(ClubException.class, () -> new Instalacion("C", " ", 4, false));
+        assertThrows(ClubException.class, () -> new Instalacion("C", "Cancha de tenis", 0, false));
+    }
+
+    @Test
+    void instalacionExponeSusDatos() {
+        Instalacion mesa = new Instalacion("Mesa 1", "Mesa de tenis de mesa", 2, true);
+
+        assertEquals("Cancha Tenis 1", t1.getNombre());
+        assertEquals("Cancha de tenis", t1.getTipo());
+        assertEquals(4, t1.getCapacidad());
+        assertFalse(t1.isTechada());
+        assertTrue(mesa.isTechada());
+        assertTrue(t1.getReservas().isEmpty());
+    }
+
+    @Test
+    void bloquearImpideReservarEnEseHorario() {
+        t1.bloquear(hora(10, 0), hora(12, 0));
+
+        assertTrue(t1.estaOcupada(hora(11, 0), hora(11, 30)));
+        assertFalse(t1.estaOcupada(hora(12, 0), hora(13, 0)));
+        Reserva r = new Reserva(hora(11, 0), hora(12, 0), 2, "SENCILLOS", ana, t1);
+        assertThrows(ClubException.class, () -> t1.agregarReserva(r));
+    }
+
+    @Test
+    void bloquearRechazaHorariosInvalidosOCruzados() {
+        assertThrows(ClubException.class, () -> t1.bloquear(null, hora(11, 0)));
+        assertThrows(ClubException.class, () -> t1.bloquear(hora(10, 0), null));
+        assertThrows(ClubException.class, () -> t1.bloquear(hora(11, 0), hora(10, 0)));
+
+        t1.agregarReserva(new Reserva(hora(10, 0), hora(11, 0), 2, "SENCILLOS", ana, t1));
+        assertThrows(ClubException.class, () -> t1.bloquear(hora(10, 30), hora(11, 30)));
+    }
+
+    @Test
+    void agregarReservaRechazaNulaAjenaYModalidadInvalida() {
+        Reserva deOtra = new Reserva(hora(10, 0), hora(11, 0), 2, "SENCILLOS", ana, t2);
+        Reserva conTresJugadores = new Reserva(hora(10, 0), hora(11, 0), 3, "SENCILLOS", ana, t1);
+
+        assertThrows(ClubException.class, () -> t1.agregarReserva(null));
+        assertThrows(ClubException.class, () -> t1.agregarReserva(deOtra));
+        assertThrows(ClubException.class, () -> t1.agregarReserva(conTresJugadores));
+    }
+
+    @Test
+    void aceptaModalidadRechazaValoresNulosYCapacidadExcedida() {
+        Instalacion mesa = new Instalacion("Mesa 1", "Mesa de tenis de mesa", 2, true);
+
+        assertFalse(t1.aceptaModalidad(null, 2));
+        assertFalse(t1.aceptaModalidad("SENCILLOS", 0));
+        assertFalse(mesa.aceptaModalidad("SENCILLOS", 4));
+        assertTrue(mesa.aceptaModalidad("sencillos", 2));
+    }
+
+    @Test
+    void reservaEstaActivaSoloDentroDeSuHorario() {
+        Reserva r = new Reserva(hora(10, 0), hora(11, 0), 2, " sencillos ", ana, t1);
+
+        assertTrue(r.estaActivaEn(hora(10, 0)));
+        assertTrue(r.estaActivaEn(hora(10, 59)));
+        assertFalse(r.estaActivaEn(hora(11, 0)));
+        assertFalse(r.estaActivaEn(hora(9, 59)));
+        assertFalse(r.estaActivaEn(null));
+    }
+
+    @Test
+    void reservaGuardaSusDatosYNormalizaLaModalidad() {
+        Reserva r = new Reserva(hora(10, 0), hora(11, 0), 2, " sencillos ", ana, t1);
+
+        assertEquals("SENCILLOS", r.getModalidad());
+        assertEquals(hora(10, 0), r.getInicio());
+        assertEquals(hora(11, 0), r.getFin());
+        assertEquals(2, r.getNumeroJugadores());
+        assertEquals(ana, r.getSocio());
+        assertEquals(t1, r.getInstalacion());
+        assertThrows(ClubException.class, () -> new Reserva(null, hora(11, 0), 2, "SENCILLOS", ana, t1));
+        assertThrows(ClubException.class, () -> new Reserva(hora(10, 0), hora(11, 0), 2, "SENCILLOS", ana, null));
+    }
+
+    // ---------- Pruebas adicionales: DisciplinaIndividual ----------
+
+    @Test
+    void disciplinaRechazaNombreVacio() {
+        assertThrows(ClubException.class, () -> new DisciplinaIndividual(" ", 1));
+        assertThrows(ClubException.class, () -> new DisciplinaIndividual(null, 1));
+    }
+
+    @Test
+    void disciplinaExponeSusDatos() {
+        assertEquals("Tenis", tenis.getNombre());
+        assertEquals(1, tenis.getMaxInstalacionesSimultaneas());
+        assertEquals(2, tenis.getInstalaciones().size());
+        assertEquals(3, tenis.getInscripciones().size());
+        assertTrue(tenis.tieneInstalacion(t1));
+        assertFalse(tenis.tieneInstalacion(p1));
+    }
+
+    @Test
+    void registrarInscripcionRechazaNulaAjenaYRepetida() {
+        InscripcionIndividual deOtraDisciplina = new InscripcionIndividual(ana, padel, "Principiante");
+        InscripcionIndividual repetida = new InscripcionIndividual(ana, tenis, "Principiante");
+
+        assertThrows(ClubException.class, () -> tenis.registrarInscripcion(null));
+        assertThrows(ClubException.class, () -> tenis.registrarInscripcion(deOtraDisciplina));
+        assertThrows(ClubException.class, () -> tenis.registrarInscripcion(repetida));
+    }
+
+    @Test
+    void getInscripcionDevuelveNullSiNoEstaInscrito() {
+        Socio diego = new Socio("diego", "1234", 20);
+
+        assertNull(tenis.getInscripcion(diego));
+        assertNotNull(tenis.getInscripcion(ana));
+        assertFalse(tenis.estaInscrito(diego));
+    }
+
+    @Test
+    void esDeLosMejoresSoloParaElVeintePorCientoSuperior() {
+        Socio diego = new Socio("diego", "1234", 20);
+
+        assertTrue(tenis.esDeLosMejores(carla));      // 1500, el más alto
+        assertFalse(tenis.esDeLosMejores(ana));       // 1000, hay alguien por encima
+        assertFalse(tenis.esDeLosMejores(null));
+        assertFalse(tenis.esDeLosMejores(diego));     // no está inscrito
+    }
+
+    // ---------- Pruebas adicionales: InscripcionIndividual y PuntajeRanking ----------
+
+    @Test
+    void inscripcionRechazaSocioODisciplinaNulos() {
+        assertThrows(ClubException.class, () -> new InscripcionIndividual(null, tenis, "Principiante"));
+        assertThrows(ClubException.class, () -> new InscripcionIndividual(ana, null, "Principiante"));
+        assertThrows(ClubException.class, () -> new InscripcionIndividual(ana, tenis, null));
+    }
+
+    @Test
+    void inscripcionExponeSusDatosYElEloInicialDependeDelNivel() {
+        InscripcionIndividual ins = ana.getInscripcion(tenis);
+
+        assertEquals(ana, ins.getSocio());
+        assertEquals(tenis, ins.getDisciplina());
+        assertEquals("PRINCIPIANTE", ins.getNivel());
+        assertEquals(1000, InscripcionIndividual.eloInicialPara("Principiante"));
+        assertEquals(1250, InscripcionIndividual.eloInicialPara("intermedio"));
+        assertEquals(1500, InscripcionIndividual.eloInicialPara("AVANZADO"));
+    }
+
+    @Test
+    void nivelCompatibleRechazaNuloYOtraDisciplina() {
+        assertFalse(ana.getInscripcion(tenis).esNivelCompatible(null));
+        assertFalse(ana.getInscripcion(tenis).esNivelCompatible(ana.getInscripcion(padel)));
+    }
+
+    @Test
+    void rankingRechazaDatosInvalidos() {
+        assertThrows(ClubException.class, () -> new PuntajeRanking(null, tenis, 1000));
+        assertThrows(ClubException.class, () -> new PuntajeRanking(ana, null, 1000));
+        assertThrows(ClubException.class, () -> new PuntajeRanking(ana, tenis, -1));
+    }
+
+    @Test
+    void rankingExponeSusDatosYActualizaElNivel() {
+        PuntajeRanking ranking = ana.obtenerRanking(tenis);
+
+        assertEquals(ana, ranking.getSocio());
+        assertEquals(tenis, ranking.getDisciplina());
+        for (int i = 0; i < 7; i++) {
+            ranking.actualizar(true);          // 1000 + 7 * 15 = 1105
+        }
+        assertEquals("INTERMEDIO", ana.getInscripcion(tenis).getNivel());
+    }
+
+    @Test
+    void obtenerRankingFallaSiElSocioNoEstaInscrito() {
+        Socio diego = new Socio("diego", "1234", 20);
+
+        assertThrows(ClubException.class, () -> diego.obtenerRanking(tenis));
+        assertThrows(ClubException.class, () -> diego.obtenerRanking(null));
+    }
+
+    // ---------- Pruebas adicionales: PartidoPractica y estadísticas ----------
+
+    @Test
+    void partidoPracticaRechazaDatosNulos() {
+        LocalDate fecha = LocalDate.of(2026, 11, 20);
+
+        assertThrows(ClubException.class, () -> new PartidoPractica(null, ana, bruno, fecha));
+        assertThrows(ClubException.class, () -> new PartidoPractica(tenis, null, bruno, fecha));
+        assertThrows(ClubException.class, () -> new PartidoPractica(tenis, ana, null, fecha));
+        assertThrows(ClubException.class, () -> new PartidoPractica(tenis, ana, bruno, null));
+    }
+
+    @Test
+    void partidoPracticaExponeSusDatos() {
+        LocalDate fecha = LocalDate.of(2026, 11, 20);
+        PartidoPractica partido = new PartidoPractica(tenis, ana, bruno, fecha);
+
+        assertEquals(2, partido.getJugadores().size());
+        assertEquals(tenis, partido.getDisciplina());
+        assertEquals(fecha, partido.getFecha());
+        assertTrue(partido.getEstadisticas().isEmpty());
+        assertFalse(partido.isJugado());
+    }
+
+    @Test
+    void estadisticasSoloParaJugadoresDelPartidoYUnaPorJugador() {
+        PartidoPractica partido = new PartidoPractica(tenis, ana, bruno, LocalDate.of(2026, 11, 20));
+
+        partido.agregarEstadistica(new EstadisticaTenisPadel(ana, 2, 12, 3, 5));
+
+        assertEquals(1, partido.getEstadisticas().size());
+        assertThrows(ClubException.class, () -> partido.agregarEstadistica(null));
+        assertThrows(ClubException.class,
+                () -> partido.agregarEstadistica(new EstadisticaTenisPadel(carla, 1, 1, 1, 1)));
+        assertThrows(ClubException.class,
+                () -> partido.agregarEstadistica(new EstadisticaTenisPadel(ana, 1, 1, 1, 1)));
+    }
+
+    @Test
+    void actualizarRankingRechazaGanadorNulo() {
+        PartidoPractica partido = new PartidoPractica(tenis, ana, bruno, LocalDate.of(2026, 11, 20));
+
+        assertThrows(ClubException.class, () -> partido.actualizarRanking(null));
+        partido.actualizarRanking(ana);
+        assertTrue(partido.isJugado());
+    }
+
+    @Test
+    void estadisticaTenisPadelGuardaYModificaSusValores() {
+        EstadisticaTenisPadel e = new EstadisticaTenisPadel(ana, 2, 12, 3, 5);
+
+        assertEquals(ana, e.getJugador());
+        assertEquals(2, e.getSets());
+        assertEquals(12, e.getGames());
+        assertEquals(3, e.getAces());
+        assertEquals(5, e.getErroresNoForzados());
+
+        e.setSets(3);
+        e.setGames(18);
+        e.setAces(4);
+        e.setErroresNoForzados(2);
+
+        assertEquals(3, e.getSets());
+        assertEquals(18, e.getGames());
+        assertEquals(4, e.getAces());
+        assertEquals(2, e.getErroresNoForzados());
+    }
+
+    @Test
+    void estadisticaTenisMesaGuardaYModificaSusPuntos() {
+        EstadisticaTenisMesa e = new EstadisticaTenisMesa(ana, 3, 55);
+
+        assertEquals(3, e.getSets());
+        assertEquals(55, e.getPuntosTotales());
+
+        e.setPuntosTotales(60);
+        assertEquals(60, e.getPuntosTotales());
     }
 }

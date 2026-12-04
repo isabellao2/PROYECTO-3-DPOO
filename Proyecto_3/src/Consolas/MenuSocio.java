@@ -25,6 +25,7 @@ import Torneos.Modalidad;
 import Torneos.Torneo;
 import Usuarios.Socio;
 import Usuarios.Usuario;
+import Torneos.BonoDescuento;
 
 public class MenuSocio {
 
@@ -203,7 +204,27 @@ public class MenuSocio {
             puntos = entrada.leerEntero("Puntos a usar: ", 1, socio.getPuntosFidelidad());
         }
 
-        Venta venta = tienda.vender(socio, carrito, codigo, puntos, club.getEmpleados(), LocalDate.now());
+        BonoDescuento bono = null;
+        if (codigo == null && puntos == 0) {
+            List<BonoDescuento> libres = new ArrayList<>();
+        for (BonoDescuento b : socio.getBonosDisponibles()) {
+        if (!b.isUsado()) {
+            libres.add(b);
+            }
+        }
+        if (!libres.isEmpty() && entrada.leerSiNo("Tienes " + libres.size()
+            + " bono(s) de torneo. ¿Quieres usar uno?")) {
+        for (int i = 0; i < libres.size(); i++) {
+            System.out.println((i + 1) + ". $" + libres.get(i).getValor()
+                    + " (de " + libres.get(i).getOrigenTorneo() + ")");
+        }
+        int opcion = entrada.leerEntero("Número de bono: ", 1, libres.size());
+        bono = libres.get(opcion - 1);
+            }
+    
+        }
+
+        Venta venta = tienda.vender(socio, carrito, codigo, puntos, bono, club.getEmpleados(), LocalDate.now());
         System.out.println("Compra realizada.");
         System.out.println("Subtotal: $" + venta.getValor() + " | Descuento: $" + venta.getDescuento()
                 + " | IVA: $" + venta.getImpuesto());
@@ -362,6 +383,7 @@ public class MenuSocio {
             System.out.println("Ese torneo ya no admite inscripciones.");
             return;
         }
+        torneo.liberarSiCorresponde(LocalDate.now());
         if (torneo.getModalidad() == Modalidad.CONJUNTO) {
             System.out.println("Ese torneo es de equipos: lo inscribe el administrador o el entrenador.");
             return;
