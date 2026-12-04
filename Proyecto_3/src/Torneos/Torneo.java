@@ -298,11 +298,18 @@ public class Torneo {
             }
             liberarCuposPreferenciales();
             estado = EstadoTorneo.EN_CURSO;
-        }
+             }
 
             public void liberarCuposPreferenciales() throws ClubException {
                 validarUnaInscripcionAbierta ("liberar cupos preferenciales");
                 preferencialLiberados = true;
+            }
+
+            public void liberarSiCorresponde(LocalDate hoy) {
+                if (estado == EstadoTorneo.EN_INSCRIPCION && !preferencialLiberados
+                    && !hoy.isBefore(fecha.minusDays(1))) {
+                    preferencialLiberados = true;
+                }
             }
             public boolean isPreferencialLiberados() {
                 return preferencialLiberados;

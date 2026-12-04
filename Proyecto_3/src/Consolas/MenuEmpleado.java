@@ -333,6 +333,7 @@ public class MenuEmpleado {
             System.out.println("Ese torneo ya no admite inscripciones.");
             return;
         }
+        torneo.liberarSiCorresponde(LocalDate.now());
         if (torneo.getModalidad() == Modalidad.CONJUNTO) {
             System.out.println("Los empleados solo pueden inscribirse a torneos individuales.");
             return;
