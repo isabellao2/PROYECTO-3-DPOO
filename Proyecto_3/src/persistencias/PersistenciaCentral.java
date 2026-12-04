@@ -27,6 +27,7 @@ public class PersistenciaCentral {
         deporteIndividual.cargarInstalaciones(club, carpeta);
         deporteIndividual.cargarInscripciones(club, carpeta);
         deporteIndividual.cargarReservas(club, carpeta);
+        deporteIndividual.cargarPracticas(club, carpeta);
         tiendaCafeteria.cargarTiendaCafeteria(club, carpeta);
         torneos.cargarTorneos(club, carpeta);
         partidos.cargarPartidos(club, carpeta);
@@ -42,5 +43,8 @@ public class PersistenciaCentral {
         torneos.guardarTorneos(club, carpeta);
         deporteIndividual.guardarInscripciones(club, carpeta);
         deporteIndividual.guardarReservas(club, carpeta);
+        deporteIndividual.guardarPracticas(club, carpeta);     
+        partidos.guardarPartidos(club, carpeta);              
+        entrenamientos.guardarEntrenamientos(club, carpeta); 
     }
 }

@@ -9,7 +9,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.time.Duration;
 
+import Entrenamiento.Asistencia;
 import DeporteIndividual.Instalacion;
 import Entrenamiento.SesionesEntrenamiento;
 import Excepciones.PersistenciaException;
@@ -105,5 +109,35 @@ public class PersistenciaEntrenamientos {
             }
         }
         return filas;
+    }
+
+       
+     //Guarda todas las sesiones con sus convocados y asistencias
+    public void guardarEntrenamientos(Club club, String carpeta) throws IOException, PersistenciaException {
+        try (PrintWriter sesiones = new PrintWriter(new FileWriter(carpeta + "/sesiones.txt"));
+                PrintWriter convocados = new PrintWriter(new FileWriter(carpeta + "/convocados.txt"));
+                PrintWriter asistencias = new PrintWriter(new FileWriter(carpeta + "/asistencias.txt"))) {
+            sesiones.println("# id;fecha;hora;duracionMinutos;loginEntrenador;instalacion");
+            convocados.println("# idSesion;loginSocio");
+            asistencias.println("# idSesion;loginSocio;estado(ASISTIO/FALLO/TARDE);nota de 1 a 5 (-1 si no hay);comentario");
+            int id = 0;
+            for (SesionesEntrenamiento s : club.getSesiones()) {
+                id++;
+                long minutos = Duration.between(s.getInicio(), s.getFin()).toMinutes();
+                sesiones.println(id + SEPARADOR + s.getInicio().toLocalDate() + SEPARADOR + s.getInicio().toLocalTime()
+                        + SEPARADOR + minutos + SEPARADOR + s.getEntrenador().getLogin()
+                        + SEPARADOR + s.getInstalacion().getNombre());
+                for (Socio convocado : s.getJugConvocados()) {
+                    convocados.println(id + SEPARADOR + convocado.getLogin());
+                }
+                for (Asistencia a : s.getAsistencias()) {
+                    String comentario = a.getComentario() == null ? "" : a.getComentario().replace(SEPARADOR, ",");
+                    asistencias.println(id + SEPARADOR + a.getSocio().getLogin() + SEPARADOR
+                            + a.getEstado().toUpperCase() + SEPARADOR + a.getNota() + SEPARADOR + comentario);
+                }
+            }
+        } catch (IOException e) {
+            throw new PersistenciaException("No se pudieron guardar los entrenamientos: " + e.getMessage());
+        }
     }
 }

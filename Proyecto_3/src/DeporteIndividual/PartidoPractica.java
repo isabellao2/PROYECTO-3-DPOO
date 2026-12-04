@@ -128,4 +128,8 @@ public class PartidoPractica {
     public boolean isJugado() {
         return jugado;
     }
+
+    public void restaurarComoJugado() {
+        this.jugado = true;
+    }
 }

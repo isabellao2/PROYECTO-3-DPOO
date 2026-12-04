@@ -347,6 +347,12 @@ public class Socio extends Usuario {
             reservas.add(r);
         }
 	}
+
+    public void cargarPartidoPractica(PartidoPractica partido) {
+       if (!partidosPractica.contains(partido)) {
+           partidosPractica.add(partido);
+       }
+   }
 }
 
 

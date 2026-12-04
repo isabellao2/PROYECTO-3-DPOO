@@ -10,6 +10,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
 
 import DeporteConjunto.Equipo;
 import Excepciones.PersistenciaException;
@@ -129,5 +132,56 @@ public class PersistenciaPartidos {
             }
         }
         return filas;
+    }
+
+        
+     //Guarda los partidos internos con sus jugadores y estadísticas 
+    public void guardarPartidos(Club club, String carpeta) throws IOException, PersistenciaException {
+        SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
+        try (PrintWriter partidos = new PrintWriter(new FileWriter(carpeta + "/partidos.txt"));
+                PrintWriter jugadores = new PrintWriter(new FileWriter(carpeta + "/partido_jugadores.txt"));
+                PrintWriter estadisticas = new PrintWriter(new FileWriter(carpeta + "/estadisticas.txt"))) {
+            partidos.println("# id;tipo;fecha(AAAA-MM-DD);equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante");
+            jugadores.println("# idPartido;loginSocio");
+            estadisticas.println("# idPartido;loginSocio;FUTBOL;goles;asistencias;amarillas;roja | "
+                    + "BALONCESTO;puntos;rebotes | VOLEIBOL;aces;bloqueos");
+            int id = 0;
+            for (Partido p : club.getPartidos()) {
+                if (!(p instanceof PartidoInterno)) {
+                    continue; // por ahora solo se cargan partidos INTERNO (ver leerPartidos)
+                }
+                List<Equipo> equipos = ((PartidoInterno) p).getEquiposParticipantes();
+                id++;
+                partidos.println(id + SEPARADOR + "INTERNO" + SEPARADOR + formato.format(p.getFecha())
+                        + SEPARADOR + equipos.get(0).getNombre() + SEPARADOR + equipos.get(1).getNombre()
+                        + SEPARADOR + p.getMarcadorLocal() + SEPARADOR + p.getMarcadorVisitante());
+                for (Socio s : p.getParticipantes()) {
+                    jugadores.println(id + SEPARADOR + s.getLogin());
+                }
+                for (EstadisticaPartido e : p.getEstadisticas()) {
+                    estadisticas.println(id + SEPARADOR + e.getSocio().getLogin() + SEPARADOR + datosDe(e));
+                }
+            }
+        } catch (IOException e) {
+            throw new PersistenciaException("No se pudieron guardar los partidos: " + e.getMessage());
+        }
+    }
+
+    // FUTBOL;goles;asistencias;amarillas;roja", "BALONCESTO;puntos;rebotes" o "VOLEIBOL;aces;bloqueos". */
+    private String datosDe(EstadisticaPartido e) throws PersistenciaException {
+        if (e instanceof EstadisticaFutbol) {
+            EstadisticaFutbol f = (EstadisticaFutbol) e;
+            return "FUTBOL" + SEPARADOR + f.getGoles() + SEPARADOR + f.getAsistencias() + SEPARADOR
+                    + f.getTarjetasAmarillas() + SEPARADOR + f.isTarjetasRojas();
+        }
+        if (e instanceof EstadisticaBaloncesto) {
+            EstadisticaBaloncesto b = (EstadisticaBaloncesto) e;
+            return "BALONCESTO" + SEPARADOR + b.getPuntos() + SEPARADOR + b.getRebotes();
+        }
+        if (e instanceof EstadisticaVoleibol) {
+            EstadisticaVoleibol v = (EstadisticaVoleibol) e;
+            return "VOLEIBOL" + SEPARADOR + v.getAces() + SEPARADOR + v.getBloques();
+        }
+        throw new PersistenciaException("Tipo de estadística desconocido: " + e.getClass().getSimpleName());
     }
 }
