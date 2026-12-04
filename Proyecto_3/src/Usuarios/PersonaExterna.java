@@ -1,6 +1,6 @@
-package usuarios;
+package Usuarios;
 
-import excepciones.ClubException;
+import Excepciones.ClubException;
 
 public class PersonaExterna extends Usuario {
 
