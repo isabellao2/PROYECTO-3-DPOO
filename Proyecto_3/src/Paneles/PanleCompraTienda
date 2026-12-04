@@ -1,0 +1,88 @@
+package Interfaz.Paneles;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
+
+import TiendaCafeteria.Articulo;
+import TiendaCafeteria.Venta;
+import Usuarios.Empleado;
+import Usuarios.Usuario;
+import club.Club;
+
+//  arma un carrito y llama a {@code TiendaDeportiva.vender}. 
+public class PanelCompraTienda extends JPanel implements Actualizar {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Club club;
+    private final Usuario comprador;
+    private final Map<Articulo, Integer> carrito = new LinkedHashMap<>();
+
+    private final JComboBox<Opcion> articulos = new JComboBox<>();
+    private final JSpinner cantidad = new JSpinner(new SpinnerNumberModel(1, 1, 1000, 1));
+    private final JTextField codigo = new JTextField(12);
+    private final JCheckBox codigoPropio = new JCheckBox("Usar mi propio código de empleado");
+    private final JTextField puntos = new JTextField(6);
+    private final JLabel puntosActuales = new JLabel();
+    private final JTextArea resumenCarrito = new JTextArea(6, 40);
+    private final JTextArea salida = new JTextArea();
+
+    public PanelCompraTienda(Club club, Usuario comprador) {
+        this.club = club;
+        this.comprador = comprador;
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JLabel titulo = new JLabel("Comprar en la tienda");
+        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 18f));
+
+        JButton agregar = new JButton("Agregar a mi carrito");
+        agregar.addActionListener(e -> agregarAlCarrito());
+        JButton vaciar = new JButton("Vaciar carrito");
+        vaciar.addActionListener(e -> {
+            carrito.clear();
+            mostrarCarrito();
+        });
+        JButton comprar = new JButton("Comprar");
+        comprar.addActionListener(e -> comprar());
+
+        JPanel fila1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        fila1.add(new JLabel("Artículo:"));
+        fila1.add(articulos);
+        fila1.add(new JLabel("Cantidad:"));
+        fila1.add(cantidad);
+        fila1.add(agregar);
+        fila1.add(vaciar);
+
+        JPanel fila2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        fila2.add(new JLabel("Código de descuento (opcional):"));
+        fila2.add(codigo);
+        if (comprador instanceof Empleado) {
+            fila2.add(codigoPropio);
+        }
+        fila2.add(new JLabel("Puntos a usar (opcional):"));
+        fila2.add(puntos);
+        fila2.add(puntosActuales);
+
+        JPanel fila3 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        fila3.add(comprar);
+
+        resumenCarrito.setEditable(false);
+
+    }}

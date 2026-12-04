@@ -1,0 +1,64 @@
+package Interfaz;
+
+import java.util.List;
+
+import Torneos.Torneo;
+import TiendaCafeteria.Venta;
+import Usuarios.Socio;
+import Usuarios.Usuario;
+import club.Club;
+
+// panel base en los usuarios y en otras secciones 
+final class PanelesComunes {
+
+    private PanelesComunes() {
+    }
+
+    private static List<Opcion> torneos(Club club) {
+        return Opcion.de(club.getTorneos(), Descripciones::torneo);
+    }
+
+    static PanelFormulario verTorneos(Club club) {
+        return new PanelFormulario("Torneos", "Todos los torneos del club.", "Actualizar",
+                f -> Descripciones.lista(club.getTorneos(), "No hay torneos creados.", Descripciones::torneo))
+                .ejecutarAlMostrar();
+    }
+
+    /** Inscripción individual o de dobles. Las reglas (cupos, turnos, estado del torneo) las valida {@code Torneo}. */
+    static PanelFormulario inscribirseEnTorneo(Club club, Usuario usuario) {
+        return new PanelFormulario("Inscribirme a un torneo",
+                "Los torneos de equipos los inscribe el administrador. En dobles escribe el login de tu pareja.",
+                "Inscribirme", f -> {
+                    Torneo torneo = f.leerOpcion("torneo", Torneo.class);
+                    Usuario companero = null;
+                    String loginPareja = f.leerTextoOpcional("pareja");
+                    if (loginPareja != null) {
+                        companero = club.buscarUsuario(loginPareja);
+                        if (companero == null) {
+                            throw new IllegalArgumentException("No existe un usuario con el login \"" + loginPareja + "\".");
+                        }
+                    }
+                    boolean mejorRanking = usuario instanceof Socio && club.esMejorRanking(torneo, usuario, companero);
+                    torneo.inscribirElJugador(usuario, companero, mejorRanking);
+                    return "Quedaste inscrito en " + torneo.getNombre() + ".";
+                })
+                .agregarCombo("torneo", "Torneo", () -> torneos(club))
+                .agregarTexto("pareja", "Login de tu pareja (solo dobles)");
+    }
+
+    static PanelFormulario retirarseDeTorneo(Club club, Usuario usuario) {
+        return new PanelFormulario("Retirarme de un torneo", "Al retirarte se libera tu cupo.", "Retirarme", f -> {
+            Torneo torneo = f.leerOpcion("torneo", Torneo.class);
+            torneo.retirarJugador(usuario);
+            return "Te retiraste de " + torneo.getNombre() + ". Se liberó tu cupo.";
+        }).agregarCombo("torneo", "Torneo", () -> torneos(club));
+    }
+
+    static PanelFormulario historialDeCompras(Usuario usuario) {
+        return new PanelFormulario("Mi historial de compras y puntos", null, "Actualizar",
+                f -> "Tienes " + usuario.getPuntosFidelidad() + " puntos.\n\n"
+                        + Descripciones.lista(usuario.getHistorialCompras(), "Aún no tienes compras.",
+                                (Venta v) -> Descripciones.venta(v)))
+                .ejecutarAlMostrar();
+    }
+}
