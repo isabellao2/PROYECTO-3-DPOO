@@ -299,4 +299,104 @@ class TiendaCafeteriaTest {
         assertFalse(bono.isUsado());
     }
     
+      @Test
+    void elArticuloGuardaYModificaSusDatos() {
+        Articulo a = new Articulo("Cuerda", "Accesorios", 8000, 3);
+
+        assertEquals("Cuerda", a.getNombre());
+        assertEquals("Accesorios", a.getCategoria());
+        assertEquals(8000, a.getPrecio(), DELTA);
+        assertEquals("Principal", a.getUbicacion());
+
+        a.setNombre("Soga");
+        a.setCategoria("Fitness");
+        a.setPrecio(9000);
+        a.setCantidadDisponible(7);
+
+        assertEquals("Soga", a.getNombre());
+        assertEquals("Fitness", a.getCategoria());
+        assertEquals(9000, a.getPrecio(), DELTA);
+        assertEquals(7, a.getCantidadDisponible());
+    }
+
+    @Test
+    void laBebidaGuardaYModificaSusDatos() {
+        Bebida b = new Bebida("Café", 3000, true);
+
+        assertEquals("Café", b.getNombre());
+        assertEquals(3000, b.getPrecio(), DELTA);
+        assertTrue(b.isCaliente());
+
+        b.setNombre("Jugo");
+        b.setPrecio(4500);
+        b.setCaliente(false);
+
+        assertEquals("Jugo", b.getNombre());
+        assertEquals(4500, b.getPrecio(), DELTA);
+        assertFalse(b.isCaliente());
+    }
+
+    @Test
+    void elSnackIgnoraAlergenosVaciosYPermiteCambiarSusDatos() {
+        Snack s = new Snack("Galletas", 2500);
+        s.agregarAlergeno(null);
+        s.agregarAlergeno("   ");
+        assertFalse(s.tieneAlergenos());
+
+        s.setNombre("Galletas de avena");
+        s.setPrecio(3000);
+        s.setAlergenos(new ArrayList<>(List.of("gluten", "leche")));
+
+        assertEquals("Galletas de avena", s.getNombre());
+        assertEquals(3000, s.getPrecio(), DELTA);
+        assertEquals(2, s.getAlergenos().size());
+        assertTrue(s.tieneAlergenos());
+
+        s.setAlergenos(null);
+        assertFalse(s.tieneAlergenos());
+    }
+
+      @Test
+    void laVentaGuardaYModificaSusDatos() {
+        LocalDate hoy = LocalDate.of(2026, 11, 20);
+        Venta v = new Venta(hoy, "TIENDA", 100000, 0, 19000, 0, socio);
+
+        assertEquals(hoy, v.getFecha());
+        assertEquals("TIENDA", v.getRubro());
+        assertEquals(socio, v.getComprador());
+        assertTrue(v.esRubro("tienda"));
+        assertFalse(v.esRubro("CAFETERIA"));
+        assertFalse(v.esRubro(null));
+
+        Socio otro = new Socio("otro", "1234", 21);
+        v.setComprador(otro);
+        v.setImpuesto(10000);
+        v.setDescuento(5000);
+
+        assertEquals(otro, v.getComprador());
+        assertEquals(10000, v.getImpuesto(), DELTA);
+        assertEquals(5000, v.getDescuento(), DELTA);
+        assertEquals(105000, v.calcularTotal(), DELTA);
+    }
+
+    @Test
+    void losPuntosDeUnaVentaNuncaSonNegativos() {
+        Venta v = new Venta(LocalDate.now(), "TIENDA", 100, 500, 0, 0, socio);
+
+        assertEquals(0, v.calcularPuntosFidelidad());
+    }
+
+    @Test
+    void aplicarBonoTorneoIgnoraNuloYRechazaUnBonoUsado() {
+        Venta v = new Venta(LocalDate.now(), "TIENDA", 100000, 0, 19000, 0, socio);
+        BonoDescuento usado = new BonoDescuento(5000, "Copa");
+        usado.usarBono();
+        BonoDescuento libre = new BonoDescuento(5000, "Copa");
+
+        v.aplicarBonoTorneo(null);
+        assertThrows(ClubException.class, () -> v.aplicarBonoTorneo(usado));
+
+        v.aplicarBonoTorneo(libre);
+        assertTrue(libre.isUsado());
+}
 }
