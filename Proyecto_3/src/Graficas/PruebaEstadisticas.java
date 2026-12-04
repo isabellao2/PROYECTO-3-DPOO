@@ -15,5 +15,10 @@ public class PruebaEstadisticas {
         System.out.println("Partidos cargados: " + club.getPartidos().size());
         System.out.println("Águilas: " + estadisticas.resultadosEquipo(club.buscarEquipo("Águilas")));
         System.out.println("Búhos:   " + estadisticas.resultadosEquipo(club.buscarEquipo("Búhos")));
+
+        System.out.println("Sesiones cargadas: " + club.getSesiones().size());
+        System.out.println("Asistencia Águilas: "
+                + estadisticas.asistenciaSemanalEquipo(club.buscarEquipo("Águilas")));
     }
+
 }

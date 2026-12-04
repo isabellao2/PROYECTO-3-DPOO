@@ -18,6 +18,7 @@ public class PersistenciaCentral {
     private final PersistenciaTiendaCafeteria tiendaCafeteria = new PersistenciaTiendaCafeteria();
     private final PersistenciaTorneos torneos = new PersistenciaTorneos();
     private final PersistenciaPartidos partidos = new PersistenciaPartidos();
+     private final PersistenciaEntrenamientos entrenamientos = new PersistenciaEntrenamientos();
 
     public void cargarTodo(Club club, String carpeta) throws IOException, PersistenciaException {
         usuarios.cargarUsuarios(club, carpeta);
@@ -29,6 +30,7 @@ public class PersistenciaCentral {
         tiendaCafeteria.cargarTiendaCafeteria(club, carpeta);
         torneos.cargarTorneos(club, carpeta);
         partidos.cargarPartidos(club, carpeta);
+        entrenamientos.cargarEntrenamientos(club, carpeta);
     }
 
     /** Guarda lo que las consolas pueden modificar: usuarios (puntos), turnos y tienda/cafetería. */

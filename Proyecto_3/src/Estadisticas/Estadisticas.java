@@ -158,4 +158,34 @@ public class Estadisticas {
         }
         return 0;
     }
+
+    //LINEAS 
+
+      public Map<LocalDate, Double> asistenciaSemanalEquipo(Equipo equipo) {
+        
+        Map<LocalDate, int[]> conteo = new TreeMap<>();
+        if (equipo == null) {
+            return new TreeMap<>();
+        }
+        for (SesionesEntrenamiento sesion : club.getSesiones()) {
+            LocalDate semana = sesion.getInicio().toLocalDate().with(DayOfWeek.MONDAY);
+            for (Asistencia a : sesion.getAsistencias()) {
+                if (!equipo.tieneJugador(a.getSocio())) {
+                    continue; 
+                }
+                int[] c = conteo.computeIfAbsent(semana, k -> new int[2]);
+                c[1]++;                                      
+                if (Asistencia.asistio.equals(a.getEstado())) {
+                    c[0]++;                                 
+                }
+            }
+        }
+        Map<LocalDate, Double> porcentajes = new TreeMap<>();
+        for (Map.Entry<LocalDate, int[]> e : conteo.entrySet()) {
+            int asistieron = e.getValue()[0];
+            int registrados = e.getValue()[1];
+            porcentajes.put(e.getKey(), 100.0 * asistieron / registrados);
+        }
+        return porcentajes;
+    }
 }
