@@ -130,6 +130,11 @@ public abstract class Partido {
         return false; 
     }
 
+     private static String sinTildes(String texto) {
+        return java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "").toLowerCase();
+    }
+
     public void agregarEstadistica(EstadisticaPartido estadistica) {
     	// pendiente descripcion
     	   if (estadistica == null)

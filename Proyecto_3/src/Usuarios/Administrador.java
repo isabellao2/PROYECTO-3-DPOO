@@ -72,6 +72,28 @@ public class Administrador extends Usuario {
         c.agregarUsuario(nuevo);
         return nuevo;
     }
+      public Estudiante crearEstudiante(String login, String contrasena, String carnet) throws ClubException {
+        validarLoginNuevo(login);
+        Estudiante nuevo = new Estudiante(login.trim(), contrasena, carnet);
+        clubConectado().agregarUsuario(nuevo);
+        return nuevo;
+    }
+
+    public PersonaExterna crearPersonaExterna(String login, String contrasena, String contacto) throws ClubException {
+        validarLoginNuevo(login);
+        PersonaExterna nuevo = new PersonaExterna(login.trim(), contrasena, contacto);
+        clubConectado().agregarUsuario(nuevo);
+        return nuevo;
+    }
+
+    private void validarLoginNuevo(String login) throws ClubException {
+        if (login == null || login.isBlank()) {
+            throw new ClubException("Escribe el login del participante.");
+        }
+        if (clubConectado().buscarUsuario(login.trim()) != null) {
+            throw new ClubException("Ya existe un usuario con el login '" + login.trim() + "'.");
+        }
+    }
 
     public Equipo crearEquipo(String nombre, DeporteConjunto deporte, Categoria categoria, int cupoMaximo)
             throws ClubException {
