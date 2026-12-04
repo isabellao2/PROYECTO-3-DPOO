@@ -189,3 +189,19 @@ public class Estadisticas {
         return porcentajes;
     }
 }
+
+// codigo para anotciones a favor y en contra por cada equipo, crea el mapa con esa infor 
+public Map<String, int[]> anotacionesPorEquipo() {
+    Map<String, int[]> datos = new LinkedHashMap<>();
+    for (Equipo equipo : club.getEquipos()) {
+        int[] total = new int[2];
+        for (Partido partido : club.getPartidos()) {
+            if (partido.participa(equipo)) {
+                total[0] += partido.golesDe(equipo);
+                total[1] += partido.golesContra(equipo);
+            }
+        }
+        datos.put(equipo.getNombre(), total);
+    }
+    return datos;
+}

@@ -5,3 +5,4 @@ Abierto de Tenis Intermedio;competitivo;INDIVIDUAL;Tenis;Intermedio;8;50000.0;20
 Dobles de Pádel Avanzado;recreativo;DOBLES;Pádel;Avanzado;4;0.0;2026-12-09;EN_INSCRIPCION;50000.0;false
 Torneo Tenis de Mesa Intermedio;competitivo;INDIVIDUAL;Tenis de mesa;Intermedio;4;30000.0;2026-11-13;EN_CURSO;0.0;true
 Ping Pong Abierto;recreativo;INDIVIDUAL;Tenis de mesa;Principiante;4;0.0;2026-10-03;FINALIZADO;50000.0;true
+Banquitas;recreativo;CONJUNTO;Fútbol;Sub-13;40;0.0;2026-12-12;EN_INSCRIPCION;10000.0;false
