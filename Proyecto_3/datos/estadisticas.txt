@@ -4,3 +4,16 @@
 1;a3;FUTBOL;0;1;1;false
 1;b2;FUTBOL;0;0;0;true
 1;b5;FUTBOL;1;1;0;false
+
+2;a2;FUTBOL;2;0;0;false
+2;a4;FUTBOL;1;1;0;false
+2;nuevo;FUTBOL;0;2;0;false
+2;b5;FUTBOL;1;0;0;false
+3;b3;FUTBOL;1;0;0;false
+3;a5;FUTBOL;0;0;1;false
+4;a1;FUTBOL;2;0;0;false
+4;a3;FUTBOL;0;1;0;false
+5;a1;FUTBOL;1;0;0;false
+5;a3;FUTBOL;1;1;0;false
+5;b1;FUTBOL;1;0;0;false
+5;b5;FUTBOL;1;1;0;false

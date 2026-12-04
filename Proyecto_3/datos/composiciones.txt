@@ -60,3 +60,5 @@ Panteras;karen;Líbero;4
 Panteras;nicole;Punta;5
 Delfines;a1;Punta;7
  
+Águilas;nuevo;Mediocampista;8
+Búhos;hernan;Mediocampista;8
