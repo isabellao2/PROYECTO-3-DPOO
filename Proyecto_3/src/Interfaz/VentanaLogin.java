@@ -15,6 +15,8 @@ import Usuarios.Administrador;
 import Usuarios.Empleado;
 import Usuarios.Socio;
 import Usuarios.Usuario;
+import Usuarios.Estudiante;
+import Usuarios.PersonaExterna;
 
 // esta es la pantalla para el inicio de SesionClub, da los campos de usuario y contraseña 
 public class VentanaLogin extends JFrame {
@@ -91,6 +93,8 @@ public class VentanaLogin extends JFrame {
             new VentanaSocio(SesionClub, (Socio) u);
         } else if (u instanceof Empleado) {
             new VentanaEmpleado(SesionClub, (Empleado) u);
+        } else if (u instanceof Estudiante || u instanceof PersonaExterna) {
+            new VentanaParticipante(SesionClub, u);   // P2: pueden participar en torneos internos
         } else {
             ventanaAvisos.error(this, "Tipo de usuario no reconocido.");
             return;

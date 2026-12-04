@@ -32,6 +32,9 @@ import Paneles.PanelTabla;
 import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Snack;
 import Graficas.GraficaRendimiento;
+import Usuarios.Estudiante;
+import Usuarios.PersonaExterna;
+import Usuarios.Usuario;
 
 
 // diseno con un panel por accion
@@ -51,6 +54,7 @@ public class VentanaAdministrador extends VentanaPrincipal {
         agregarOpcion("Jugadores y equipos", "Dar de baja a un jugador", bajaJugador());
         agregarOpcion("Jugadores y equipos", "Crear equipo", crearEquipo());
         agregarOpcion("Jugadores y equipos", "Dar de baja un equipo", bajaEquipo());
+        agregarOpcion("Jugadores y equipos", "Registrar estudiante o persona externa", registrarParticipanteExterno());
         agregarOpcion("Tienda y cafetería", "Inventario por ubicación", inventario());
         agregarOpcion("Tienda y cafetería", "Productos agotados", agotados());
         agregarOpcion("Tienda y cafetería", "Reabastecer un artículo", reabastecer());
@@ -551,6 +555,42 @@ private PanelTabla<Object> menuCafeteria() {
         })
                 .alCambiar("torneo", "equipo");
         return formulario;
+    }
+
+        
+     // P2: estudiantes de la universidad y personas externas pueden participar en los torneos internos.
+     //El admin les crea la cuenta (login y contraseña, P1) y después ellos mismos se inscriben y se retiran.
+     
+    private PanelFormulario registrarParticipanteExterno() {
+        PanelTabla<Usuario> registro = new PanelTabla<Usuario>("Estudiantes y personas externas", () -> {
+            List<Usuario> externos = new ArrayList<>();
+            for (Usuario u : club.getUsuarios()) {
+                if (u instanceof Estudiante || u instanceof PersonaExterna) {
+                    externos.add(u);
+                }
+            }
+            return externos;
+        })
+                .columna("Login", Usuario::getLogin)
+                .columna("Tipo", u -> u instanceof Estudiante ? "Estudiante" : "Persona externa")
+                .columna("Carnet o contacto", u -> u instanceof Estudiante ? ((Estudiante) u).getCarnet()
+                        : ((PersonaExterna) u).getContacto());
+        return new PanelFormulario("Registrar estudiante o persona externa",
+                "Podrán entrar con su login para inscribirse y retirarse de los torneos internos.", "Registrar", f -> {
+                    String tipo = f.leerOpcion("tipo", String.class);
+                    String login = f.leerTexto("login");
+                    String clave = f.leerTexto("clave");
+                    String dato = f.leerTexto("dato");
+                    Usuario nuevo = tipo.equals("Estudiante") ? admin.crearEstudiante(login, clave, dato)
+                            : admin.crearPersonaExterna(login, clave, dato);
+                    registro.marcar(nuevo);
+                    return tipo + " " + nuevo.getLogin() + " registrado. Ya puede entrar e inscribirse a un torneo.";
+                })
+                .agregarCombo("tipo", "Tipo", () -> Opciones.textos("Estudiante", "Persona externa"))
+                .agregarTexto("login", "Login")
+                .agregarTexto("clave", "Contraseña")
+                .agregarTexto("dato", "Carnet (estudiante) o correo/teléfono (externo)")
+                .conRegistro(registro);
     }
 }
 

@@ -12,12 +12,15 @@ import Partidos.EstadisticaPartido;
 import Usuarios.Socio;
 import club.Club;
 
+import DeporteIndividual.PuntajeRanking;
+import DeporteIndividual.RegistroElo;
 import DeporteIndividual.EstadisticaDisciplina;
 import DeporteIndividual.EstadisticaTenisMesa;
 import DeporteIndividual.EstadisticaTenisPadel;
 import DeporteIndividual.InscripcionIndividual;
 import DeporteIndividual.PartidoPractica;
 import Paneles.PanelTabla;
+
 
 import Paneles.PanelCompraCafeteria;
 import Paneles.PanelCompraTienda;
@@ -49,6 +52,7 @@ public class VentanaSocio extends VentanaPrincipal {
         agregarOpcion("Deportes individuales", "Reservar una instalación", reservar());
         agregarOpcion("Deportes individuales", "Programar partido de práctica", programarPractica());
         agregarOpcion("Deportes individuales", "Registrar resultado de práctica", registrarResultadoPractica());
+        agregarOpcion("Deportes individuales", "Mi ranking", miRanking());
 
         agregarOpcion("Equipos", "Inscribirme a un equipo", inscribirEquipo());
         agregarOpcion("Equipos", "¿Estoy habilitado?", habilitacion());
@@ -206,6 +210,56 @@ public class VentanaSocio extends VentanaPrincipal {
         return f.leerTextoOpcional(clave) == null ? 0 : f.leerEntero(clave);
     }
 
+    private PanelTabla<PuntajeRanking> miRanking() {
+        return new PanelTabla<PuntajeRanking>("Mi ranking", socio::getRankings)
+                .columna("Disciplina", r -> r.getDisciplina().getNombre())
+                .columna("Nivel", r -> nivelEn(r.getDisciplina()))
+                .columna("ELO actual", PuntajeRanking::getElo)
+                .columna("Partidos", r -> r.getHistorial().size())
+                .columna("Ganados", r -> contarGanados(r, true))
+                .columna("Perdidos", r -> contarGanados(r, false))
+                .columna("Último cambio", this::ultimoCambio)
+                .comoPagina("Tu puntaje ELO sube cuando ganas una práctica y baja cuando pierdes. "
+                        + "Los mejores rankings reciben cupo preferencial en los torneos.");
+    }
+
+    private String nivelEn(DisciplinaIndividual d) {
+        for (InscripcionIndividual ins : socio.getInscripciones()) {
+            if (ins.getDisciplina() == d) {
+                String nivel = ins.getNivel().toLowerCase();          // INTERMEDIO -> Intermedio
+                return Character.toUpperCase(nivel.charAt(0)) + nivel.substring(1);
+            }
+        }
+        return "-";
+    }
+
+    private int contarGanados(PuntajeRanking r, boolean ganados) {
+        int cuenta = 0;
+        for (RegistroElo reg : r.getHistorial()) {
+            if (reg.isGano() == ganados) {
+                cuenta++;
+            }
+        }
+        return cuenta;
+    }
+
+    private String ultimoCambio(PuntajeRanking r) {
+        List<RegistroElo> h = r.getHistorial();
+        if (h.isEmpty()) {
+            return "Sin prácticas";
+        }
+        RegistroElo ultimo = h.get(h.size() - 1);
+        int diferencia;
+        if (h.size() > 1) {
+            diferencia = ultimo.getEloDespues() - h.get(h.size() - 2).getEloDespues();
+        } else {
+            // primera práctica: el cambio es el fijo del ELO simplificado
+            diferencia = ultimo.isGano() ? PuntajeRanking.cambio_por_partid : -PuntajeRanking.cambio_por_partid;
+        }
+        return (diferencia >= 0 ? "+" : "") + diferencia + " ("
+                + ultimo.getFecha().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM")) + ")";
+    }
+
     private PanelTabla<PartidoPractica> misPracticas() {
         return new PanelTabla<PartidoPractica>("Mis partidos de práctica", socio::getPartidosPractica)
                 .columna("Fecha", PartidoPractica::getFecha)
@@ -216,6 +270,8 @@ public class VentanaSocio extends VentanaPrincipal {
                 .columna("Resultado", p -> !p.isJugado() ? "-"
                         : p.setsDe(socio) > p.setsDe(p.rivalDe(socio)) ? "Ganaste" : "Perdiste");
     }
+
+
 
     private PanelFormulario habilitacion() {
         return new PanelFormulario("¿Estoy habilitado para jugar?", null, "Actualizar",
