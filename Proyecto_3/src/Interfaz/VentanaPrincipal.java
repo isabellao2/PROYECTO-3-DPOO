@@ -200,8 +200,8 @@ public abstract class VentanaPrincipal extends JFrame {
             lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
             lista.setFixedCellHeight(32);
             lista.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-            lista.setSelectionBackground(AZUL_CLARO);
-            lista.setSelectionForeground(AMARILLO);
+            lista.setSelectionForeground(new Color(204, 85, 0));  
+            lista.setSelectionBackground(new Color(255, 243, 224));
             lista.addListSelectionListener(e -> {
                 if (!e.getValueIsAdjusting() && lista.getSelectedIndex() >= 0) {
                     mostrar(lista.getSelectedIndex());
