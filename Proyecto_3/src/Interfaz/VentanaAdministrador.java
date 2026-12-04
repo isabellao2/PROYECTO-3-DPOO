@@ -29,7 +29,7 @@ import Paneles.PanelSugerencias;
 import Paneles.PanelTabla;
 import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Snack;
-import Graficas.PanelAnotaciones;
+import Graficas.GraficaRendimiento;
 
 
 // diseno con un panel por accion
@@ -72,8 +72,8 @@ public class VentanaAdministrador extends VentanaPrincipal {
         agregarOpcion("Torneos", "Finalizar un torneo", finalizarTorneo());
         agregarOpcion("Torneos", "Historial de un torneo", historialTorneo());
         agregarOpcion("Gráficas", "Gráficas", new PanelGraficas(club));
-        agregarOpcion("Gráficas", "Anotaciones por equipo",
-        new PanelAnotaciones(new Estadisticas.Estadisticas(club)));
+        agregarOpcion("Gráficas", "Asistencia vs. rendimiento",
+        new GraficaRendimiento(new Estadisticas.Estadisticas(club)));
         abrir();
     }   
 

@@ -190,18 +190,38 @@ public class Estadisticas {
     }
 }
 
-// codigo para anotciones a favor y en contra por cada equipo, crea el mapa con esa infor 
-public Map<String, int[]> anotacionesPorEquipo() {
-    Map<String, int[]> datos = new LinkedHashMap<>();
-    for (Equipo equipo : club.getEquipos()) {
-        int[] total = new int[2];
-        for (Partido partido : club.getPartidos()) {
-            if (partido.participa(equipo)) {
-                total[0] += partido.golesDe(equipo);
-                total[1] += partido.golesContra(equipo);
+// codigo para hacer el analisis de asistencia con rendimiento 
+
+public Map<String, double[]> asistenciaVsRendimiento(Equipo equipo, String estadistica, TipoPartido tipo) {
+    Map<String, double[]> datos = new LinkedHashMap<>();
+    if (equipo == null || estadistica == null) return datos;
+
+    for (Socio jugador : equipo.getJugadores()) {
+        int registradas = 0, asistidas = 0, partidos = 0, total = 0;
+
+        for (SesionesEntrenamiento sesion : club.getSesiones()) {
+            for (Asistencia a : sesion.getAsistencias()) {
+                if (a.getSocio().getLogin().equals(jugador.getLogin())) {
+                    registradas++;
+                    if (Asistencia.asistio.equals(a.getEstado())) asistidas++;
+                }
             }
         }
-        datos.put(equipo.getNombre(), total);
+        for (Partido p : club.getPartidos()) {
+            if (!p.participa(equipo)) continue;
+            if (tipo == TipoPartido.INTERNO && !(p instanceof PartidoInterno)) continue;
+            if (tipo == TipoPartido.COMPETENCIA && !(p instanceof PartidoCompetencia)) continue;
+            for (EstadisticaPartido e : p.getEstadisticas()) {
+                if (e.getSocio().getLogin().equals(jugador.getLogin())) {
+                    partidos++;
+                    total += valorDe(e, estadistica);
+                }
+            }
+        }
+        if (registradas > 0 && partidos > 0) {
+            datos.put(jugador.getLogin(), new double[] {
+                    100.0 * asistidas / registradas, (double) total / partidos });
+        }
     }
     return datos;
 }
