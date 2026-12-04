@@ -73,16 +73,7 @@ SOCIO;sara;1234;14;true;0
 SOCIO;majo;1234;14;true;0
 SOCIO;karen;1234;14;true;0
 SOCIO;nicole;1234;14;true;0
-SOCIO;ana;1234;20;true;0
-SOCIO;gustavo;1234;20;true;0
-SOCIO;ian;1234;20;true;0
-SOCIO;kevin;1234;20;true;0
-SOCIO;luz;1234;20;true;0
-SOCIO;marcos;1234;20;true;0
-SOCIO;rosa;1234;20;true;0
-SOCIO;yesica;1234;20;true;0
-
- 
+    
 SOCIO;hernan;1234;21;true;0
 SOCIO;gustavo;1234;22;true;0
 SOCIO;ana;1234;23;true;0
