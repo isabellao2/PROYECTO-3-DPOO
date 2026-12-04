@@ -67,5 +67,31 @@ public class Estadisticas {
         }
         this.club = club;
     }
+  public Map<String, Integer> resultadosEquipo(Equipo equipo) {
+        Map<String, Integer> resultados = new LinkedHashMap<>();
+        resultados.put(VICTORIAS, 0);
+        resultados.put(DERROTAS, 0);
+        resultados.put(EMPATES, 0);
 
+        if (equipo == null) {
+            return resultados;
+        }
+
+        for (Partido partido : club.getPartidos()) {
+            if (!partido.participa(equipo)) {
+                continue; // este partido no es del equipo, lo saltamos
+            }
+            int aFavor = partido.golesDe(equipo);
+            int enContra = partido.golesContra(equipo);
+
+            if (aFavor > enContra) {
+                resultados.merge(VICTORIAS, 1, Integer::sum);
+            } else if (aFavor < enContra) {
+                resultados.merge(DERROTAS, 1, Integer::sum);
+            } else {
+                resultados.merge(EMPATES, 1, Integer::sum);
+            }
+        }
+        return resultados;
+    }
 }

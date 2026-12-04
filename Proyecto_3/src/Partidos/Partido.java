@@ -3,10 +3,12 @@ package Partidos;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Collections;
 
 import Usuarios.Socio;
 import DeporteConjunto.DeporteConjunto;
 import DeporteConjunto.Equipo;
+
 
 public abstract class Partido {
 
@@ -147,6 +149,33 @@ public abstract class Partido {
                throw new IllegalArgumentException("La estadística no corresponde al deporte");
         this.estadisticas.add(estadistica);
     }
-    
+
+     /** Estadísticas de los jugadores en este partido (solo lectura). */
+    public List<EstadisticaPartido> getEstadisticas() {
+        return Collections.unmodifiableList(estadisticas);
+    }
+
+    public boolean participa(Equipo equipo) {
+        return equiposParticipantes != null && equiposParticipantes.contains(equipo);
+    }
+
+    public int golesDe(Equipo equipo) {
+        if (esLocal(equipo)) {
+            return marcadorLocal;
+        }
+        return marcadorVisitante;
+    }
+
+    public int golesContra(Equipo equipo) {
+        if (esLocal(equipo)) {
+            return marcadorVisitante;
+        }
+        return marcadorLocal;
+    }
+
+    protected boolean esLocal(Equipo equipo) {
+        return equiposParticipantes != null && !equiposParticipantes.isEmpty()
+                && equiposParticipantes.get(0) == equipo;
+    }
     
 }
