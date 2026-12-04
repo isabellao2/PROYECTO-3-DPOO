@@ -282,7 +282,9 @@ public class Club {
         return resultado;
     }
 
-        // torneos 
+    // ---------------------------------------------------------------
+    // Torneos
+    // ---------------------------------------------------------------
 
         public void agregarTorneo(Torneo t) {
             agregarSinRepetir(torneos, t.getNombre(), t, "torneo");
@@ -295,4 +297,19 @@ public class Club {
         public Collection<Torneo> getTorneos() {
             return Collections.unmodifiableCollection(torneos.values());
         }
+           public boolean esMejorRanking(Torneo torneo, Usuario usuario, Usuario companero) {
+        if (torneo == null) {
+            return false;
+        }
+        for (DisciplinaIndividual d : disciplinas.values()) {
+            if (d.getNombre().equalsIgnoreCase(torneo.getDeporte())) {
+                boolean mejor = usuario instanceof Socio && d.esDeLosMejores((Socio) usuario);
+                if (companero instanceof Socio) {
+                    mejor = mejor || d.esDeLosMejores((Socio) companero);
+                }
+                return mejor;
+            }
+        }
+        return false; 
+    }
 }

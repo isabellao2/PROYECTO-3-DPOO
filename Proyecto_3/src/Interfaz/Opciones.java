@@ -45,4 +45,12 @@ public class Opciones {
         
     
 	}
+	
+	public static List<Opciones> textos(String... textos) {
+        List<Opciones> lista = new ArrayList<>();
+        for (String t : textos) {
+            lista.add(new Opciones(t, t));
+        }
+        return lista;
+    }
 }

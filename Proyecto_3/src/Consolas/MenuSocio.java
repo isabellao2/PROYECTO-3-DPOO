@@ -399,15 +399,7 @@ public class MenuSocio {
             }
         }
 
-       boolean mejorRanking = false;
-        for (DisciplinaIndividual d : club.getDisciplinas()) {
-            if (d.getNombre().equalsIgnoreCase(torneo.getDeporte())) {
-                mejorRanking = d.esDeLosMejores(socio);
-                if (companero instanceof Socio) {
-                    mejorRanking = mejorRanking || d.esDeLosMejores((Socio) companero);
-                }
-            }
-        }
+        boolean mejorRanking = club.esMejorRanking(torneo, socio, companero);
         torneo.inscribirElJugador(socio, companero, mejorRanking);
     }
 

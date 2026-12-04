@@ -1,4 +1,4 @@
-package Interfaz;
+package Paneles;
 
 import java.util.List;
 
@@ -7,25 +7,27 @@ import TiendaCafeteria.Venta;
 import Usuarios.Socio;
 import Usuarios.Usuario;
 import club.Club;
+import Interfaz.Descripcion;
+import Interfaz.Opciones;
 
 // panel base en los usuarios y en otras secciones 
-final class PanelesComunes {
+public final class PanelesComunes {
 
     private PanelesComunes() {
     }
 
-    private static List<Opcion> torneos(Club club) {
-        return Opcion.de(club.getTorneos(), Descripciones::torneo);
+    private static List<Opciones> torneos(Club club) {
+        return Opciones.de(club.getTorneos(), Descripcion::torneo);
     }
 
-    static PanelFormulario verTorneos(Club club) {
+    public static PanelFormulario verTorneos(Club club) {
         return new PanelFormulario("Torneos", "Todos los torneos del club.", "Actualizar",
-                f -> Descripciones.lista(club.getTorneos(), "No hay torneos creados.", Descripciones::torneo))
+                f -> Descripcion.lista(club.getTorneos(), "No hay torneos creados.", Descripcion::torneo))
                 .ejecutarAlMostrar();
     }
 
     /** Inscripción individual o de dobles. Las reglas (cupos, turnos, estado del torneo) las valida {@code Torneo}. */
-    static PanelFormulario inscribirseEnTorneo(Club club, Usuario usuario) {
+    public static PanelFormulario inscribirseEnTorneo(Club club, Usuario usuario) {
         return new PanelFormulario("Inscribirme a un torneo",
                 "Los torneos de equipos los inscribe el administrador. En dobles escribe el login de tu pareja.",
                 "Inscribirme", f -> {
@@ -46,7 +48,7 @@ final class PanelesComunes {
                 .agregarTexto("pareja", "Login de tu pareja (solo dobles)");
     }
 
-    static PanelFormulario retirarseDeTorneo(Club club, Usuario usuario) {
+    public static PanelFormulario retirarseDeTorneo(Club club, Usuario usuario) {
         return new PanelFormulario("Retirarme de un torneo", "Al retirarte se libera tu cupo.", "Retirarme", f -> {
             Torneo torneo = f.leerOpcion("torneo", Torneo.class);
             torneo.retirarJugador(usuario);
@@ -54,11 +56,11 @@ final class PanelesComunes {
         }).agregarCombo("torneo", "Torneo", () -> torneos(club));
     }
 
-    static PanelFormulario historialDeCompras(Usuario usuario) {
+    public static PanelFormulario historialDeCompras(Usuario usuario) {
         return new PanelFormulario("Mi historial de compras y puntos", null, "Actualizar",
                 f -> "Tienes " + usuario.getPuntosFidelidad() + " puntos.\n\n"
-                        + Descripciones.lista(usuario.getHistorialCompras(), "Aún no tienes compras.",
-                                (Venta v) -> Descripciones.venta(v)))
+                        + Descripcion.lista(usuario.getHistorialCompras(), "Aún no tienes compras.",
+                                (Venta v) -> Descripcion.venta(v)))
                 .ejecutarAlMostrar();
     }
 }

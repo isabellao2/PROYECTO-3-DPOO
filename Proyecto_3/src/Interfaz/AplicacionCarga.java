@@ -7,7 +7,7 @@ import club.Club;
 import persistencias.PersistenciaCentral;
 
 //inicia la app con datos guardados par apoder tener infor del login y autenticar o no con datos 
-public class AplicacionClub {
+public class AplicacionCarga {
 
     private static final String CARPETA_DATOS = "datos";
 
@@ -23,12 +23,12 @@ public class AplicacionClub {
             try {
                 persistencia.cargarTodo(club, CARPETA_DATOS);
             } catch (Exception e) {
-                Avisos.error(null, "No se pudieron cargar los datos del club: " + e.getMessage());
+                ventanaAvisos.error(null, "No se pudieron cargar los datos del club: " + e.getMessage());
                 return;
             }
-            Sesion[] sesion = new Sesion[1];
-            sesion[0] = new Sesion(club, persistencia, CARPETA_DATOS, () -> new VentanaLogin(sesion[0]).setVisible(true));
+            SesionClub[] sesion = new SesionClub[1];
+            sesion[0] = new SesionClub(club, persistencia, CARPETA_DATOS, () -> new VentanaLogin(sesion[0]).setVisible(true));
             sesion[0].volverAlLogin();
-        });
+        }); 
     }
 }

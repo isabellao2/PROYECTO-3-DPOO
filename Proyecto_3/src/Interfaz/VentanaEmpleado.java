@@ -5,6 +5,9 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 
 import DeporteIndividual.Instalacion;
 import Entrenamiento.Asistencia;
@@ -17,6 +20,9 @@ import Usuarios.Socio;
 import Usuarios.SugerenciaProducto;
 import Usuarios.Turno;
 import club.Club;
+import Paneles.PanelCompraTienda;
+import Paneles.PanelFormulario;
+import Paneles.PanelesComunes;
 
 // las opciones de turnos, sugerencias, tienda y torneos,el entrenador y el fisioterapeuta suman las suyas, igual que en el menú de consola.
 public class VentanaEmpleado extends VentanaPrincipal {
@@ -26,7 +32,7 @@ public class VentanaEmpleado extends VentanaPrincipal {
     private final Club club;
     private final Empleado empleado;
 
-    public VentanaEmpleado(Sesion sesion, Empleado empleado) {
+    public VentanaEmpleado(SesionClub sesion, Empleado empleado) {
         super(sesion, empleado, rol(empleado));
         this.club = sesion.getClub();
         this.empleado = empleado;
@@ -69,10 +75,60 @@ public class VentanaEmpleado extends VentanaPrincipal {
 
     private PanelFormulario verTurnos() {
         return new PanelFormulario("Mis turnos", null, "Actualizar",
-                f -> Descripciones.lista(empleado.getTurnos(), "No tienes turnos asignados.", Descripciones::turno))
+                f -> Descripcion.lista(empleado.getTurnos(), "No tienes turnos asignados.", Descripcion::turno))
                 .ejecutarAlMostrar();
     }
 
     private PanelFormulario cambioDeTurno() {
+        return new PanelFormulario("Solicitar un cambio de turno",
+                "La solicitud queda pendiente hasta que el administrador la apruebe o la rechace.", "Solicitar", f -> {
+                    Turno actual = f.leerOpcion("turno", Turno.class);
+                    DayOfWeek dia = f.leerOpcion("dia", DayOfWeek.class);
+                    LocalTime hora = f.leerHora("hora");
+                    empleado.solicitarCambioTurno(actual, new Turno(empleado, dia, hora));
+                    return "Solicitud enviada. Queda pendiente hasta que el administrador la gestione.";
+                })
+                .agregarCombo("turno", "Turno a cambiar", () -> Opciones.de(empleado.getTurnos(), Descripcion::turno))
+                .agregarCombo("dia", "Nuevo día", () -> Opciones.de(Arrays.asList(DayOfWeek.values()), VentanaEmpleado::nombreDia))
+                .agregarTexto("hora", "Nueva hora (HH:MM)");
+    }
 
-    }}
+    private static String nombreDia(DayOfWeek dia) {
+        return dia.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es"));
+    }
+
+    private PanelFormulario sugerir() {
+        return new PanelFormulario("Sugerir un producto nuevo",
+                "El administrador revisa la sugerencia antes de agregarla.", "Sugerir", f -> {
+                    String nombre = f.leerTexto("nombre");
+                    double precio = f.leerDecimal("precio");
+                    boolean esBebida = f.leerCasilla("bebida");
+                    boolean caliente = esBebida && f.leerCasilla("caliente");
+                    List<String> alergenos = new ArrayList<>();
+                    String texto = f.leerTextoOpcional("alergenos");
+                    if (!esBebida && texto != null && !texto.equalsIgnoreCase("NINGUNO")) {
+                        for (String a : texto.split(",")) {
+                            if (!a.isBlank()) {
+                                alergenos.add(a.trim());
+                            }
+                        }
+                    }
+                    empleado.sugerirProducto(nombre, precio, esBebida, caliente, alergenos);
+                    return "Sugerencia registrada: " + nombre + ". Queda pendiente de aprobación.";
+                })
+                .agregarTexto("nombre", "Nombre del producto")
+                .agregarTexto("precio", "Precio")
+                .agregarCasilla("bebida", "¿Es una bebida? (sin marcar = snack)")
+                .agregarCasilla("caliente", "¿Es caliente? (solo bebidas)")
+                .agregarTexto("alergenos", "Alérgenos separados por coma (solo snacks)");
+    }
+
+    private PanelFormulario verSugerencias() {
+        return new PanelFormulario("Mis sugerencias", null, "Actualizar",
+                f -> Descripcion.lista(empleado.getSugerencias(), "Aún no has hecho sugerencias.",
+                        s -> s.getNombre() + " | $" + (long) s.getPrecio() + " | "
+                                + (s.esBebida() ? "bebida" : "snack") + " | " + s.getEstado()))
+                .ejecutarAlMostrar();
+    }
+}
+

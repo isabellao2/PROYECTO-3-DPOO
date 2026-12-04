@@ -16,21 +16,21 @@ import Usuarios.Empleado;
 import Usuarios.Socio;
 import Usuarios.Usuario;
 
-// esta es la pantalla para el inicio de sesion, da los campos de usuario y contraseña 
+// esta es la pantalla para el inicio de SesionClub, da los campos de usuario y contraseña 
 public class VentanaLogin extends JFrame {
 
     private static final long serialVersionUID = 1L;
     //define la cantidad maxima de veces que se pueden mandar datos en los campos
     private static final int MAX_INTENTOS = 3;
 
-    private final Sesion sesion;
+    private final SesionClub SesionClub;
     private final JTextField login = new JTextField(18);
     private final JPasswordField contrasena = new JPasswordField(18);
     private int intentos;
 
-    public VentanaLogin(Sesion sesion) {
+    public VentanaLogin(SesionClub SesionClub) {
         super("Club Deportivo Séneca - Iniciar sesión");
-        this.sesion = sesion;
+        this.SesionClub = SesionClub;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         JLabel titulo = new JLabel("Club Deportivo Séneca");
@@ -70,27 +70,31 @@ public class VentanaLogin extends JFrame {
         String l = login.getText().trim();
         String clave = new String(contrasena.getPassword());
         if (l.isEmpty() || clave.isEmpty()) {
-            Avisos.error(this, "Escribe tu login y tu contraseña.");
+            ventanaAvisos.error(this, "Escribe tu login y tu contraseña.");
             return;
         }
-        Usuario u = sesion.getClub().autenticar(l, clave);
+        Usuario u = SesionClub.getClub().autenticar(l, clave);
         if (u == null) {
             intentos++;
             contrasena.setText("");
             if (intentos >= MAX_INTENTOS) {
-                Avisos.error(this, "Demasiados intentos fallidos. Intenta de nuevo más tarde.");
+                ventanaAvisos.error(this, "Demasiados intentos fallidos. Intenta de nuevo más tarde.");
                 dispose();
                 System.exit(0);
             }
-            Avisos.error(this, "Login o contraseña incorrectos. Te quedan " + (MAX_INTENTOS - intentos) + " intento(s).");
+            ventanaAvisos.error(this, "Login o contraseña incorrectos. Te quedan " + (MAX_INTENTOS - intentos) + " intento(s).");
             return;
         }
         if (u instanceof Administrador) {
-            new VentanaAdministrador(sesion, (Administrador) u);
+            new VentanaAdministrador(SesionClub, (Administrador) u);
         } else if (u instanceof Socio) {
-            new VentanaSocio(sesion, (Socio) u);
+            new VentanaSocio(SesionClub, (Socio) u);
         } else if (u instanceof Empleado) {
-            new VentanaEmpleado(sesion, (Empleadoo) u);
-        else {
+            new VentanaEmpleado(SesionClub, (Empleado) u);
+        } else {
             ventanaAvisos.error(this, "Tipo de usuario no reconocido.");
-        }}
+            return;
+        }
+        dispose(); // el login se cierra cuando se abre la ventana del usuario
+    }
+} 
