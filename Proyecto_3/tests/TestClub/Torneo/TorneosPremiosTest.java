@@ -1,4 +1,3 @@
-package torneos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -10,9 +9,16 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import excepciones.ClubException;
-import usuarios.Entrenador;
-import usuarios.Socio;
+import Excepciones.ClubException;
+import Usuarios.Entrenador;
+import Usuarios.Socio;
+import Torneos.Torneo;
+import Torneos.TipoTorneo;
+import Torneos.Modalidad;
+import Torneos.EstadoTorneo;
+import Torneos.EncuentroTorneo;
+import Torneos.TipoCupo;
+
 
 class TorneoPremiosTest {
 
@@ -163,8 +169,8 @@ class TorneoPremiosTest {
 
     @Test
     void estudiantesYPersonasExternasPuedenParticiparYGanar() {
-        usuarios.Estudiante est = new usuarios.Estudiante("est1", "x", "202012345");
-        usuarios.PersonaExterna ext = new usuarios.PersonaExterna("ext1", "x", "ext1@correo.com");
+        Usuarios.Estudiante est = new Usuarios.Estudiante("est1", "x", "202012345");
+        Usuarios.PersonaExterna ext = new Usuarios.PersonaExterna("ext1", "x", "ext1@correo.com");
         Torneo t = competitivo(4);
         t.inscribirElJugador(est, null, false);
         t.inscribirElJugador(ext, null, false);
@@ -177,7 +183,7 @@ class TorneoPremiosTest {
 
     @Test
     void estudianteYExternoExigenSusDatos() {
-        assertThrows(ClubException.class, () -> new usuarios.Estudiante("e", "x", " "));
-        assertThrows(ClubException.class, () -> new usuarios.PersonaExterna("p", "x", ""));
+        assertThrows(ClubException.class, () -> new Usuarios.Estudiante("e", "x", " "));
+        assertThrows(ClubException.class, () -> new Usuarios.PersonaExterna("p", "x", ""));
     }
 }

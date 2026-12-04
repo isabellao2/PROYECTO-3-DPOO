@@ -29,6 +29,7 @@ import Torneos.Torneo;
 import Torneos.BonoDescuento;
 
 
+
 public class Administrador extends Usuario {
 
     public static final int MIN_ENTRENADORES = 2;
