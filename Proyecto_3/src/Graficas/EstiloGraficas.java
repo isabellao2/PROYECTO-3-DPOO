@@ -10,6 +10,11 @@ import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.renderer.category.BarRenderer;
 import org.jfree.chart.renderer.category.StandardBarPainter;
+import java.awt.BasicStroke;
+import java.text.DecimalFormat;
+
+import org.jfree.chart.labels.StandardCategoryItemLabelGenerator;
+import org.jfree.chart.renderer.category.LineAndShapeRenderer;
 
 import Estadisticas.Estadisticas;
 
@@ -93,5 +98,31 @@ public final class EstiloGraficas {
 
         plot.getDomainAxis().setTickLabelFont(ETIQUETA);
         ejeY.setTickLabelFont(ETIQUETA);
+    }
+
+    //LINEAS
+
+      public static void estilizarLineasPorcentaje(JFreeChart grafica) {
+        aplicarBase(grafica);
+        CategoryPlot plot = grafica.getCategoryPlot();
+        plot.setRangeGridlinePaint(new Color(220, 220, 220));
+        plot.setDomainGridlinesVisible(false);
+        plot.setNoDataMessage("Este equipo todavía no tiene asistencias registradas");
+        plot.setNoDataMessageFont(ETIQUETA);
+
+      
+        NumberAxis ejeY = (NumberAxis) plot.getRangeAxis();
+        ejeY.setRange(0, 105);
+        ejeY.setTickLabelFont(ETIQUETA);
+        plot.getDomainAxis().setTickLabelFont(ETIQUETA);
+
+        LineAndShapeRenderer linea = (LineAndShapeRenderer) plot.getRenderer();
+        linea.setSeriesPaint(0, AZUL);
+        linea.setSeriesStroke(0, new BasicStroke(2.5f));
+        linea.setBaseShapesVisible(true);
+        linea.setBaseItemLabelGenerator(
+                new StandardCategoryItemLabelGenerator("{2}%", new DecimalFormat("0")));
+        linea.setBaseItemLabelsVisible(true);
+        linea.setBaseItemLabelFont(ETIQUETA);
     }
 }

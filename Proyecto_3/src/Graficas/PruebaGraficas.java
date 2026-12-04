@@ -14,6 +14,7 @@ public class PruebaGraficas {
         Club club = new Club();
         new PersistenciaCentral().cargarTodo(club, "datos");
         Estadisticas estadisticas = new Estadisticas(club);
+        
 
         SwingUtilities.invokeLater(() -> {
             JFrame ventana = new JFrame("Prueba de gráficas");
@@ -25,6 +26,7 @@ public class PruebaGraficas {
             ventana.setLocationRelativeTo(null);
             ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             ventana.setVisible(true);
+            pestanas.addTab("Asistencia", new PanelLineas(estadisticas));
         });
     }
 }
