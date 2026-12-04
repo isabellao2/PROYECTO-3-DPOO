@@ -39,13 +39,16 @@ public class PanelPastel extends JPanel implements Actualizar {
             comboEquipos.addItem(opcion);
         }
         JPanel filtros = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filtros.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        filtros.setBackground(EstiloGraficas.FONDO);
         filtros.add(new JLabel("Equipo:"));
         filtros.add(comboEquipos);
 
         add(filtros, BorderLayout.NORTH);
         add(zonaGrafica, BorderLayout.CENTER);
 
-  
+        setBackground(EstiloGraficas.FONDO);
+        zonaGrafica.setBackground(EstiloGraficas.FONDO);
         comboEquipos.addActionListener(e -> actualizar());
 
         actualizar(); 
@@ -63,14 +66,14 @@ public class PanelPastel extends JPanel implements Actualizar {
         DefaultPieDataset dataset = new DefaultPieDataset();
         for (Map.Entry<String, Integer> d : datos.entrySet()) {
             if (d.getValue() > 0) {
-                dataset.setValue(d.getKey() + " (" + d.getValue() + ")", d.getValue());
+                dataset.setValue(d.getKey(), d.getValue());
             }
         }
 
      
         String titulo = "Resultados de " + (equipo == null ? "-" : equipo.getNombre());
         JFreeChart grafica = ChartFactory.createPieChart(titulo, dataset, true, true, false);
-
+        EstiloGraficas.estilizarPastel(grafica);
        
         zonaGrafica.removeAll();
         zonaGrafica.add(new ChartPanel(grafica), BorderLayout.CENTER);
