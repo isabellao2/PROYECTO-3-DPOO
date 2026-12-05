@@ -2,7 +2,6 @@
 1;a1;ASISTIO;4;Muy buen ritmo
 1;a2;FALLO;-1;
 1;a3;ASISTIO;3;Debe mejorar la resistencia
-
 2;a1;ASISTIO;5;Gran liderazgo
 2;a2;FALLO;-1;
 2;a3;ASISTIO;4;Buen trabajo táctico

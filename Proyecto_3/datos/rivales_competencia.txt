@@ -1,0 +1,7 @@
+# competencia;equipoRival;institucion
+Torneo de los Cerros 2026;Andes FC;Universidad de los Andes
+Torneo de los Cerros 2026;Javeriana FC;Pontificia Universidad Javeriana
+Torneo de los Cerros 2026;Rosario FC;Universidad del Rosario
+Torneo de los Cerros 2026;Externado FC;Universidad Externado de Colombia
+ASCUN Baloncesto 2026;Nacional;Universidad Nacional de Colombia
+ASCUN Baloncesto 2026;Sabana;Universidad de La Sabana

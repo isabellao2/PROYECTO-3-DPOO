@@ -26,7 +26,10 @@ import TiendaCafeteria.Venta;
 import Torneos.Modalidad;
 import Torneos.TipoTorneo;
 import Torneos.Torneo;
-import Torneos.BonoDescuento;
+import Competencias.Competencia;
+import Competencias.EquipoExterno;
+import Competencias.InscripcionCompetencia;
+import Competencias.ResultadoExterno;
 
 
 
@@ -465,6 +468,45 @@ public class Administrador extends Usuario {
         clubConectado().agregarMensualidad(pago);
         socio.cargarCompraGuardada(pago); 
         return pago;
+    }
+
+    // Competencias externas (ASCUN, Torneo de los Cerros)
+
+    public Competencia crearCompetencia(String nombre, String entidad, int temporada, DeporteConjunto deporte,
+            Categoria categoria, String formato, int minimoNomina, List<EquipoExterno> rivales) throws ClubException {
+        Club c = clubConectado();
+        if (nombre != null && c.buscarCompetencia(nombre.trim()) != null) {
+            throw new ClubException("Ya existe una competencia llamada '" + nombre.trim() + "'.");
+        }
+        Competencia nueva = new Competencia(nombre, entidad, temporada, deporte, categoria, formato, minimoNomina);
+        if (rivales == null || rivales.isEmpty()) {
+            throw new ClubException("Agrega al menos un rival de otra institución.");
+        }
+        for (EquipoExterno rival : rivales) {
+            nueva.agregarRival(rival);
+        }
+        c.agregarCompetencia(nueva);
+        return nueva;
+    }
+
+    public InscripcionCompetencia inscribirEnCompetencia(Competencia competencia, Equipo equipo, List<Socio> nomina)
+            throws ClubException {
+        if (competencia == null) {
+            throw new ClubException("Selecciona una competencia.");
+        }
+        return competencia.inscribirEquipo(equipo, nomina);
+    }
+
+    public ResultadoExterno registrarResultadoExterno(Competencia competencia, EquipoExterno local,
+            EquipoExterno visitante, int golesLocal, int golesVisitante) throws ClubException {
+        if (competencia == null) {
+            throw new ClubException("Selecciona una competencia.");
+        }
+        return competencia.registrarResultadoExterno(local, visitante, golesLocal, golesVisitante);
+    }
+
+    public List<Competencia> consultarCompetencias() {
+        return new ArrayList<>(clubConectado().getCompetencias());
     }
 
 }

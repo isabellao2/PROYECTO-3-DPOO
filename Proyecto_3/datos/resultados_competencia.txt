@@ -1,0 +1,6 @@
+# competencia;rivalLocal;rivalVisitante;golesLocal;golesVisitante
+Torneo de los Cerros 2026;Javeriana FC;Andes FC;1;1
+Torneo de los Cerros 2026;Rosario FC;Externado FC;0;2
+Torneo de los Cerros 2026;Andes FC;Rosario FC;3;1
+Torneo de los Cerros 2026;Externado FC;Javeriana FC;1;2
+Torneo de los Cerros 2026;Andes FC;Javeriana FC;2;2

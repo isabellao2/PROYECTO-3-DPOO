@@ -29,6 +29,8 @@ import Paneles.PanelesComunes;
 import Partidos.EstadisticaBaloncesto;
 import Partidos.EstadisticaFutbol;
 import Partidos.EstadisticaVoleibol;
+import Competencias.Competencia;
+import Competencias.InscripcionCompetencia;
 
 // diesnado con un panel por opcion que puede realizar el socio
 public class VentanaSocio extends VentanaPrincipal {
@@ -57,6 +59,7 @@ public class VentanaSocio extends VentanaPrincipal {
         agregarOpcion("Equipos", "Inscribirme a un equipo", inscribirEquipo());
         agregarOpcion("Equipos", "¿Estoy habilitado?", habilitacion());
         agregarOpcion("Equipos", "Mis estadísticas", estadisticas());
+        agregarOpcion("Equipos", "Mis competencias", misCompetencias());
 
         agregarOpcion("Torneos", "Ver torneos", PanelesComunes.verTorneos(club));
         agregarOpcion("Torneos", "Inscribirme a un torneo", PanelesComunes.inscribirseEnTorneo(club, socio));
@@ -319,5 +322,29 @@ public class VentanaSocio extends VentanaPrincipal {
         return new PanelFormulario("Mis puntos de fidelidad", null, "Actualizar",
                 f -> "Tienes " + socio.getPuntosFidelidad() + " puntos.")
                 .ejecutarAlMostrar();
+    }
+    
+    // Competencias externas en cuya nómina está el socio
+    private PanelTabla<InscripcionCompetencia> misCompetencias() {
+        return new PanelTabla<InscripcionCompetencia>("Mis competencias", this::nominasDondeEstoy)
+                .columna("Competencia", i -> i.getCompetencia().getNombre())
+                .columna("Entidad", i -> i.getCompetencia().getEntidad())
+                .columna("Equipo", i -> i.getEquipo().getNombre())
+                .columna("Estado", i -> i.motivoNoJuega(socio).isEmpty() ? "Puede jugar" : i.motivoNoJuega(socio))
+                .columna("Partidos jugados", i -> i.getCompetencia().partidosJugadosPor(socio))
+                .columna("Goles / puntos / aces", i -> i.getCompetencia().goleadores().getOrDefault(socio, 0))
+                .comoPagina("Competencias externas en las que estás en la nómina de tu equipo.");
+    }
+
+    private List<InscripcionCompetencia> nominasDondeEstoy() {
+        List<InscripcionCompetencia> mias = new ArrayList<>();
+        for (Competencia c : club.getCompetencias()) {
+            for (InscripcionCompetencia i : c.getInscripciones()) {
+                if (i.estaEnNomina(socio)) {
+                    mias.add(i);
+                }
+            }
+        }
+        return mias;
     }
 }

@@ -1,0 +1,3 @@
+# competencia;equipo;login1,login2,...
+Torneo de los Cerros 2026;Águilas;a1,a2,a3,a4,a5,a6,a7,nuevo
+ASCUN Baloncesto 2026;Tigres;andres,carolina,jorge,diana,ricardo,paola

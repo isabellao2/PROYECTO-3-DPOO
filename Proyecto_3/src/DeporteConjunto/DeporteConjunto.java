@@ -51,6 +51,17 @@ public class DeporteConjunto {
 	        return permiteEmpate;
 	    }
 
+		public int puntosPorResultado(int aFavor, int enContra) {
+	        String n = normalizar(nombre);
+	        if (aFavor > enContra) {
+	            return n.equals("baloncesto") ? 2 : 3;
+	        }
+	        if (aFavor == enContra) {
+	            return 1;
+	        }
+	        return n.equals("baloncesto") ? 1 : 0;
+	    }
+
 	    public String getNombre() {
 	        return nombre;
 	    }

@@ -17,6 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.awt.Dimension;
+import java.util.ArrayList;
+import javax.swing.DefaultListModel;
+import javax.swing.DefaultListSelectionModel;
+import javax.swing.JList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -59,6 +64,7 @@ public class PanelFormulario extends JPanel implements Actualizar {
     private final Map<String, JComponent> componentes = new LinkedHashMap<>();
     private final Map<String, String> etiquetas = new LinkedHashMap<>();
     private final Map<String, Supplier<List<Opciones>>> origenes = new LinkedHashMap<>();
+    private final Map<String, JList<Opciones>> listas = new LinkedHashMap<>();
     private final Accion accion;
     private final JButton boton;
     private boolean ejecutarAlMostrar;
@@ -155,6 +161,35 @@ public class PanelFormulario extends JPanel implements Actualizar {
                 filtrar(clave, editor.getText());
             }
         });
+        return this;
+    }
+       
+     //Lista con casillas para marcar varias opciones (por ejemplo, los jugadores de una nómina).
+    public PanelFormulario agregarListaMarcable(String clave, String etiqueta, Supplier<List<Opciones>> origen) {
+        JList<Opciones> lista = new JList<>(new DefaultListModel<>());
+        lista.setSelectionModel(new DefaultListSelectionModel() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void setSelectionInterval(int desde, int hasta) {
+                if (isSelectedIndex(desde)) {
+                    removeSelectionInterval(desde, hasta);
+                } else {
+                    addSelectionInterval(desde, hasta);
+                }
+            }
+        });
+        lista.setCellRenderer((l, opcion, indice, marcada, foco) -> {
+            JCheckBox casilla = new JCheckBox(opcion.getTexto(), marcada);
+            casilla.setOpaque(false);
+            return casilla;
+        });
+        JScrollPane desplazable = new JScrollPane(lista);
+        desplazable.setPreferredSize(new Dimension(340, 150));
+        listas.put(clave, lista);
+        origenes.put(clave, origen);
+        agregarCampo(clave, etiqueta, desplazable);
+        llenarCombo(clave);
         return this;
     }
 
@@ -266,7 +301,15 @@ public class PanelFormulario extends JPanel implements Actualizar {
         return ((JCheckBox) componente(clave)).isSelected();
     }
 
-    /** El objeto real (Equipo, Socio...) elegido o escrito en un combo. Si no hay, lanza error. */
+    //Lo marcado en una lista con casillas, en el orden en que aparece
+    public <T> List<T> leerMarcados(String clave, Class<T> tipo) {
+        List<T> marcados = new ArrayList<>();
+        for (Opciones o : listas.get(clave).getSelectedValuesList()) {
+            marcados.add(tipo.cast(o.getValor()));
+        }
+        return marcados;
+    }
+    //El objeto real (Equipo, Socio...) elegido o escrito en un combo. Si no hay, lanza error
     public <T> T leerOpcion(String clave, Class<T> tipo) {
         Opciones elegida = elegidaDe(clave);
         if (elegida == null || elegida.getValor() == null) {
@@ -275,7 +318,7 @@ public class PanelFormulario extends JPanel implements Actualizar {
         return tipo.cast(elegida.getValor());
     }
 
-    /** Igual que leerOpcion, pero devuelve null si no hay nada (para combos que dependen de otro). */
+    // Igual que leerOpcion, pero devuelve null si no hay nada (para combos que dependen de otro)
     public <T> T valorElegido(String clave, Class<T> tipo) {
         Opciones elegida = elegidaDe(clave);
         if (elegida == null || !tipo.isInstance(elegida.getValor())) {
@@ -362,8 +405,16 @@ public class PanelFormulario extends JPanel implements Actualizar {
         }
     }
 
-    /** Vuelve a pedir las opciones y conserva lo que estaba elegido, si todavía existe. */
+    //Vuelve a pedir las opciones y conserva lo que estaba elegido, si todavía existe (en las listas se desmarca todo). 
     private void llenarCombo(String clave) {
+        if (listas.containsKey(clave)) {
+            DefaultListModel<Opciones> modelo = (DefaultListModel<Opciones>) listas.get(clave).getModel();
+            modelo.clear();
+            for (Opciones o : origenes.get(clave).get()) {
+                modelo.addElement(o);
+            }
+            return;
+        }
         JComboBox<Opciones> combo = combo(clave);
         Opciones antes = elegidaDe(clave);
         Object valorAntes = (antes == null) ? null : antes.getValor();
@@ -377,7 +428,7 @@ public class PanelFormulario extends JPanel implements Actualizar {
         }
     }
 
-    /** Deja en el combo solo las opciones que contienen lo escrito, sin borrar lo que el usuario lleva. */
+    //Deja en el combo solo las opciones que contienen lo escrito, sin borrar lo que el usuario lleva. 
     private void filtrar(String clave, String escrito) {
         JComboBox<Opciones> combo = combo(clave);
         JTextField editor = (JTextField) combo.getEditor().getEditorComponent();

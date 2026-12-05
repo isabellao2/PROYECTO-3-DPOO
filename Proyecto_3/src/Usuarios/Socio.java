@@ -49,7 +49,7 @@ public class Socio extends Usuario {
 	        this.reservas = new ArrayList<>();
 	        this.partidos = new ArrayList<>();
             this.partidosPractica = new ArrayList<>();
-            this.ultimaBebidaCaliente = null; // nuevo
+            this.ultimaBebidaCaliente = null; 
 	    }
 
 
@@ -293,7 +293,7 @@ public class Socio extends Usuario {
         }
     }
 
-    // NUEVOS METODOS Cafeteria 
+    // METODOS Cafeteria 
     public void registrarBebidaCaliente(LocalDateTime momento) {
         this.ultimaBebidaCaliente = momento;
     }

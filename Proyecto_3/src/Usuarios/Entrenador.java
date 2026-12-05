@@ -15,6 +15,9 @@ import Entrenamiento.SesionesEntrenamiento;
 import Partidos.Partido;
 import Partidos.EstadisticaPartido;
 import Partidos.EstadisticaFutbol;
+import Partidos.PartidoCompetencia;
+import Competencias.Competencia;
+import Competencias.EquipoExterno;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -158,6 +161,23 @@ public class Entrenador extends Empleado {
         return partido;
     }
 
+    // EC-1 partido oficial contra otra institución. Solo juegan los de la nómina que estén habilitados.
+    public PartidoCompetencia registrarPartidoCompetencia(Competencia competencia, Equipo equipo, EquipoExterno rival,
+            LocalDate fecha, String escenario, boolean clubEsLocal, int golesClub, int golesRival,
+            List<Socio> alineacion) throws ClubException {
+        if (competencia == null) {
+            throw new ClubException("Selecciona la competencia.");
+        }
+        if (fecha == null) {
+            throw new ClubException("Indica la fecha del partido.");
+        }
+        PartidoCompetencia partido = new PartidoCompetencia(
+                Date.from(fecha.atStartOfDay(ZoneId.systemDefault()).toInstant()),
+                competencia, equipo, rival, escenario, clubEsLocal);
+        partido.registrarMarcadorClub(golesClub, golesRival);
+        competencia.registrarPartido(partido, alineacion);
+        return partido;
+    }
 
     public void registrarEstadistica(Partido p, Socio jugador, int valor1, int valor2) throws ClubException {
         if (p == null || jugador == null) {

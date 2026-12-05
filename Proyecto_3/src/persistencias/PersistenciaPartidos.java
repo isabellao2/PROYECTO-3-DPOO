@@ -24,6 +24,9 @@ import Partidos.Partido;
 import Partidos.PartidoInterno;
 import Usuarios.Socio;
 import club.Club;
+import Partidos.PartidoCompetencia;
+import Competencias.Competencia;
+import Competencias.EquipoExterno;
 
 /**
  * Lee partidos.txt, partido_jugadores.txt y estadisticas.txt (en ese orden)
@@ -43,33 +46,54 @@ public class PersistenciaPartidos {
         }
     }
 
-    private Map<String, Partido> leerPartidos(Club club, String carpeta) throws IOException, PersistenciaException {
+      private Map<String, Partido> leerPartidos(Club club, String carpeta) throws IOException, PersistenciaException {
         Map<String, Partido> partidosPorId = new HashMap<>();
         for (String[] p : leer(carpeta + "/partidos.txt")) {
             String id = p[0].trim();
             String tipo = p[1].trim().toUpperCase();
-            if (!tipo.equals("INTERNO")) {
-                throw new PersistenciaException("Por ahora solo se cargan partidos INTERNO. Partido " + id);
+            Partido partido;
+            if (tipo.equals("INTERNO")) {
+                partido = partidoInterno(club, p);
+            } else if (tipo.equals("COMPETENCIA")) {
+                partido = partidoCompetencia(club, p);
+            } else {
+                throw new PersistenciaException("Tipo de partido desconocido: " + tipo + " (partido " + id + ")");
             }
-            Equipo local = club.buscarEquipo(p[3].trim());
-            Equipo visitante = club.buscarEquipo(p[4].trim());
-            if (local == null || visitante == null) {
-                throw new PersistenciaException("El partido " + id + " usa un equipo que no existe.");
-            }
-
-            List<Equipo> equipos = new ArrayList<>();
-            equipos.add(local);      
-            equipos.add(visitante);  
-
-            Partido partido = new PartidoInterno(aDate(p[2]), local.getDeporte(), equipos);
-            partido.registrarMarcador(Integer.parseInt(p[5].trim()), Integer.parseInt(p[6].trim()));
-
-            local.registrarPartidoJugado(partido);
-            visitante.registrarPartidoJugado(partido);
             club.agregarPartido(partido);
             partidosPorId.put(id, partido);
         }
         return partidosPorId;
+    }
+
+    private Partido partidoInterno(Club club, String[] p) throws PersistenciaException {
+        Equipo local = club.buscarEquipo(p[3].trim());
+        Equipo visitante = club.buscarEquipo(p[4].trim());
+        if (local == null || visitante == null) {
+            throw new PersistenciaException("El partido " + p[0] + " usa un equipo que no existe.");
+        }
+        List<Equipo> equipos = new ArrayList<>();
+        equipos.add(local);
+        equipos.add(visitante);
+        Partido partido = new PartidoInterno(aDate(p[2]), local.getDeporte(), equipos);
+        partido.registrarMarcador(Integer.parseInt(p[5].trim()), Integer.parseInt(p[6].trim()));
+        local.registrarPartidoJugado(partido);
+        visitante.registrarPartidoJugado(partido);
+        return partido;
+    }
+
+    private Partido partidoCompetencia(Club club, String[] p) throws PersistenciaException {
+        Competencia competencia = PersistenciaCompetencias.competencia(club, p[7]);
+        Equipo equipo = club.buscarEquipo(p[3].trim());
+        if (equipo == null) {
+            throw new PersistenciaException("El partido " + p[0] + " usa un equipo que no existe.");
+        }
+        EquipoExterno rival = PersistenciaCompetencias.rival(competencia, p[4]);
+        boolean clubEsLocal = p[9].trim().equalsIgnoreCase("LOCAL");
+        PartidoCompetencia partido = new PartidoCompetencia(aDate(p[2]), competencia, equipo, rival,
+                p[8].trim(), clubEsLocal);
+        partido.registrarMarcador(Integer.parseInt(p[5].trim()), Integer.parseInt(p[6].trim()));
+        competencia.restaurarPartido(partido);
+        return partido;
     }
 
     private void leerJugadores(Club club, String carpeta, Map<String, Partido> partidosPorId)
@@ -135,26 +159,34 @@ public class PersistenciaPartidos {
     }
 
         
-     //Guarda los partidos internos con sus jugadores y estadísticas 
+     
+    // Guarda los partidos internos y de competencia con sus jugadores y estadísticas, en el orden en que se jugaron.
     public void guardarPartidos(Club club, String carpeta) throws IOException, PersistenciaException {
         SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
         try (PrintWriter partidos = new PrintWriter(new FileWriter(carpeta + "/partidos.txt"));
                 PrintWriter jugadores = new PrintWriter(new FileWriter(carpeta + "/partido_jugadores.txt"));
                 PrintWriter estadisticas = new PrintWriter(new FileWriter(carpeta + "/estadisticas.txt"))) {
-            partidos.println("# id;tipo;fecha(AAAA-MM-DD);equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante");
+            partidos.println("# id;INTERNO;fecha(AAAA-MM-DD);equipoLocal;equipoVisitante;marcadorLocal;marcadorVisitante");
+            partidos.println("# id;COMPETENCIA;fecha;equipoClub;rival;marcadorLocal;marcadorVisitante;competencia;escenario;LOCAL o VISITANTE");
             jugadores.println("# idPartido;loginSocio");
             estadisticas.println("# idPartido;loginSocio;FUTBOL;goles;asistencias;amarillas;roja | "
                     + "BALONCESTO;puntos;rebotes | VOLEIBOL;aces;bloqueos");
             int id = 0;
             for (Partido p : club.getPartidos()) {
-                if (!(p instanceof PartidoInterno)) {
-                    continue; // por ahora solo se cargan partidos INTERNO (ver leerPartidos)
-                }
-                List<Equipo> equipos = ((PartidoInterno) p).getEquiposParticipantes();
                 id++;
-                partidos.println(id + SEPARADOR + "INTERNO" + SEPARADOR + formato.format(p.getFecha())
-                        + SEPARADOR + equipos.get(0).getNombre() + SEPARADOR + equipos.get(1).getNombre()
-                        + SEPARADOR + p.getMarcadorLocal() + SEPARADOR + p.getMarcadorVisitante());
+                String fecha = formato.format(p.getFecha());
+                if (p instanceof PartidoInterno) {
+                    List<Equipo> equipos = ((PartidoInterno) p).getEquiposParticipantes();
+                    partidos.println(id + SEPARADOR + "INTERNO" + SEPARADOR + fecha + SEPARADOR + equipos.get(0).getNombre()
+                            + SEPARADOR + equipos.get(1).getNombre() + SEPARADOR + p.getMarcadorLocal()
+                            + SEPARADOR + p.getMarcadorVisitante());
+                } else {
+                    PartidoCompetencia pc = (PartidoCompetencia) p;
+                    partidos.println(id + SEPARADOR + "COMPETENCIA" + SEPARADOR + fecha + SEPARADOR + pc.getEquipoClub().getNombre()
+                            + SEPARADOR + pc.getEquipoExterno().getNombre() + SEPARADOR + p.getMarcadorLocal()
+                            + SEPARADOR + p.getMarcadorVisitante() + SEPARADOR + pc.getCompetencia().getNombre()
+                            + SEPARADOR + pc.getEscenario() + SEPARADOR + (pc.isClubEsLocal() ? "LOCAL" : "VISITANTE"));
+                }
                 for (Socio s : p.getParticipantes()) {
                     jugadores.println(id + SEPARADOR + s.getLogin());
                 }
@@ -167,7 +199,6 @@ public class PersistenciaPartidos {
         }
     }
 
-    // FUTBOL;goles;asistencias;amarillas;roja", "BALONCESTO;puntos;rebotes" o "VOLEIBOL;aces;bloqueos". */
     private String datosDe(EstadisticaPartido e) throws PersistenciaException {
         if (e instanceof EstadisticaFutbol) {
             EstadisticaFutbol f = (EstadisticaFutbol) e;

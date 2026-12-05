@@ -18,7 +18,8 @@ public class PersistenciaCentral {
     private final PersistenciaTiendaCafeteria tiendaCafeteria = new PersistenciaTiendaCafeteria();
     private final PersistenciaTorneos torneos = new PersistenciaTorneos();
     private final PersistenciaPartidos partidos = new PersistenciaPartidos();
-     private final PersistenciaEntrenamientos entrenamientos = new PersistenciaEntrenamientos();
+    private final PersistenciaCompetencias competencias = new PersistenciaCompetencias();
+    private final PersistenciaEntrenamientos entrenamientos = new PersistenciaEntrenamientos();
 
     public void cargarTodo(Club club, String carpeta) throws IOException, PersistenciaException {
         usuarios.cargarUsuarios(club, carpeta);
@@ -30,6 +31,7 @@ public class PersistenciaCentral {
         deporteIndividual.cargarPracticas(club, carpeta);
         tiendaCafeteria.cargarTiendaCafeteria(club, carpeta);
         torneos.cargarTorneos(club, carpeta);
+        competencias.cargarCompetencias(club, carpeta);
         partidos.cargarPartidos(club, carpeta);
         entrenamientos.cargarEntrenamientos(club, carpeta);
     }
@@ -41,6 +43,7 @@ public class PersistenciaCentral {
         deporteConjunto.guardarDeporteConjunto(club,carpeta);
         tiendaCafeteria.guardarTiendaCafeteria(club, carpeta);
         torneos.guardarTorneos(club, carpeta);
+        competencias.guardarCompetencias(club, carpeta);
         deporteIndividual.guardarInscripciones(club, carpeta);
         deporteIndividual.guardarReservas(club, carpeta);
         deporteIndividual.guardarPracticas(club, carpeta);     

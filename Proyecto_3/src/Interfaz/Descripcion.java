@@ -95,7 +95,9 @@ public final class Descripcion {
             List<Equipo> eq = ((PartidoInterno) p).getEquiposParticipantes();
             encuentro = eq.get(0).getNombre() + "  " + marcador + "  " + eq.get(1).getNombre() + " (interno)";
         } else if (p instanceof PartidoCompetencia) {
-            encuentro = marcador + " vs " + ((PartidoCompetencia) p).getInstitucionRival() + " (competencia)";
+            PartidoCompetencia pc = (PartidoCompetencia) p;
+            encuentro = pc.getEquipoClub().getNombre() + "  " + pc.golesClub() + " - " + pc.golesRival() + "  "
+                    + pc.getEquipoExterno().getNombre() + " (" + pc.getCompetencia().getNombre() + ")";
         } else {
             encuentro = marcador;
         }

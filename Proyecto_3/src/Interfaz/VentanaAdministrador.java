@@ -28,13 +28,19 @@ import Usuarios.Turno;
 import club.Club;
 import Paneles.PanelTabla;
 import Paneles.PanelSugerencias;
-import Paneles.PanelTabla;
 import TiendaCafeteria.Bebida;
 import TiendaCafeteria.Snack;
 import Graficas.GraficaRendimiento;
 import Usuarios.Estudiante;
 import Usuarios.PersonaExterna;
 import Usuarios.Usuario;
+import java.awt.GridLayout;
+import javax.swing.JPanel;
+import Competencias.Competencia;
+import Competencias.EquipoExterno;
+import Competencias.FilaPosicion;
+import Competencias.InscripcionCompetencia;
+import DeporteConjunto.ComposicionEquipo;
 
 
 // diseno con un panel por accion
@@ -81,6 +87,11 @@ public class VentanaAdministrador extends VentanaPrincipal {
         agregarOpcion("Torneos", "Registrar resultado de encuentro", registrarResultado());
         agregarOpcion("Torneos", "Finalizar un torneo", finalizarTorneo());
         agregarOpcion("Torneos", "Historial de un torneo", historialTorneo());
+        agregarOpcion("Competencias", "Ver competencias", verCompetencias());
+        agregarOpcion("Competencias", "Crear competencia", crearCompetencia());
+        agregarOpcion("Competencias", "Inscribir equipo con su nómina", inscribirEnCompetencia());
+        agregarOpcion("Competencias", "Resultado entre rivales", resultadoEntreRivales());
+        agregarOpcion("Competencias", "Tabla de posiciones y goleadores", tablaPosiciones());
         agregarOpcion("Gráficas", "Gráficas", new PanelGraficas(club));
         agregarOpcion("Gráficas", "Asistencia vs. rendimiento",
         new GraficaRendimiento(new Estadisticas.Estadisticas(club)));
@@ -591,6 +602,209 @@ private PanelTabla<Object> menuCafeteria() {
                 .agregarTexto("clave", "Contraseña")
                 .agregarTexto("dato", "Carnet (estudiante) o correo/teléfono (externo)")
                 .conRegistro(registro);
+    }
+
+        // Competencias externas (P1: ASCUN y Torneo de los Cerros)
+
+    private PanelTabla<Competencia> registroCompetencias() {
+        return new PanelTabla<Competencia>("Competencias registradas", club::getCompetencias)
+                .columna("Nombre", Competencia::getNombre)
+                .columna("Entidad", Competencia::getEntidad)
+                .columna("Temporada", Competencia::getTemporada)
+                .columna("Deporte", c -> c.getDeporte().getNombre())
+                .columna("Categoría", c -> c.getCategoria().getNombre())
+                .columna("Formato", c -> c.esLiga() ? "Liga" : "Grupos y eliminación")
+                .columna("Rivales", c -> c.getEquiposParticipantes().size())
+                .columna("Equipos del club", VentanaAdministrador::equiposInscritos)
+                .columna("Partidos", c -> c.getPartidos().size());
+    }
+
+    private static String equiposInscritos(Competencia c) {
+        List<String> nombres = new ArrayList<>();
+        for (InscripcionCompetencia i : c.getInscripciones()) {
+            nombres.add(i.getEquipo().getNombre() + " (" + i.getNomina().size() + ")");
+        }
+        return nombres.isEmpty() ? "Ninguno" : String.join(", ", nombres);
+    }
+
+    private PanelTabla<Competencia> verCompetencias() {
+        return registroCompetencias().comoPagina("Circuitos externos en los que participa el club.");
+    }
+
+    private PanelFormulario crearCompetencia() {
+        PanelTabla<Competencia> registro = registroCompetencias();
+        return new PanelFormulario("Crear competencia",
+                "Rivales separados por punto y coma, cada uno como Equipo - Institución.", "Crear", f -> {
+                    String formato = f.leerOpcion("formato", String.class);
+                    Competencia nueva = admin.crearCompetencia(f.leerTexto("nombre"), f.leerTexto("entidad"),
+                            f.leerEntero("temporada"), f.leerOpcion("deporte", DeporteConjunto.class),
+                            f.leerOpcion("categoria", Categoria.class), formato, f.leerEntero("minimo"),
+                            leerRivales(f.leerTexto("rivales")));
+                    registro.marcar(nueva);
+                    return "Competencia \"" + nueva.getNombre() + "\" creada\n"
+                            + nueva.getDeporte().getNombre() + " " + nueva.getCategoria().getNombre() + " · "
+                            + nueva.getEquiposParticipantes().size() + " rivales · nómina mínima de "
+                            + nueva.getMinimoNomina() + " jugadores.";
+                })
+                .agregarTexto("nombre", "Nombre")
+                .agregarTexto("entidad", "Entidad organizadora")
+                .agregarTexto("temporada", "Temporada (año)")
+                .agregarCombo("deporte", "Deporte", () -> Opciones.de(club.getDeportes(), DeporteConjunto::getNombre))
+                .agregarCombo("categoria", "Categoría", () -> Opciones.de(club.getCategorias(), Categoria::getNombre))
+                .agregarCombo("formato", "Formato", () -> java.util.Arrays.asList(
+                        new Opciones(Competencia.LIGA, "Liga (todos contra todos)"),
+                        new Opciones(Competencia.GRUPOS_Y_ELIMINACION, "Grupos y eliminación directa")))
+                .agregarTexto("minimo", "Nómina mínima")
+                .agregarTexto("rivales", "Rivales")
+                .conRegistro(registro);
+    }
+
+    // "Andes FC - Universidad de los Andes; Javeriana - PUJ" -> dos EquipoExterno
+    private static List<EquipoExterno> leerRivales(String texto) {
+        List<EquipoExterno> rivales = new ArrayList<>();
+        for (String parte : texto.split(";")) {
+            if (parte.isBlank()) {
+                continue;
+            }
+            String[] datos = parte.split(" - ", 2);
+            String equipo = datos[0].trim();
+            String institucion = datos.length > 1 ? datos[1].trim() : equipo;
+            rivales.add(new EquipoExterno(equipo, institucion));
+        }
+        return rivales;
+    }
+
+    private List<Opciones> competencias() {
+        return Opciones.de(club.getCompetencias(), Competencia::toString);
+    }
+
+    private PanelFormulario inscribirEnCompetencia() {
+        PanelTabla<Competencia> registro = registroCompetencias();
+        PanelFormulario formulario = new PanelFormulario("Inscribir equipo con su nómina",
+                "Marca los jugadores de la nómina. Solo ellos podrán jugar los partidos oficiales.", "Inscribir", f -> {
+                    Competencia competencia = f.leerOpcion("competencia", Competencia.class);
+                    Equipo equipo = f.leerOpcion("equipo", Equipo.class);
+                    InscripcionCompetencia i = admin.inscribirEnCompetencia(competencia, equipo,
+                            f.leerMarcados("nomina", Socio.class));
+                    registro.marcar(competencia);
+                    return equipo.getNombre() + " quedó inscrito en " + competencia.getNombre() + "\n"
+                            + "Nómina de " + i.getNomina().size() + " jugadores.";
+                });
+        formulario.agregarCombo("competencia", "Competencia", this::competencias)
+                .agregarCombo("equipo", "Equipo", () -> {
+                    // solo equipos del deporte y la categoría de la competencia
+                    Competencia c = formulario.valorElegido("competencia", Competencia.class);
+                    List<Equipo> aptos = new ArrayList<>();
+                    for (Equipo e : club.getEquipos()) {
+                        if (c != null && e.getDeporte().equals(c.getDeporte())
+                                && e.getCategoria().getNombre().equals(c.getCategoria().getNombre())) {
+                            aptos.add(e);
+                        }
+                    }
+                    return Opciones.de(aptos, Equipo::getNombre);
+                })
+                .agregarListaMarcable("nomina", "Nómina", () -> {
+                    Equipo e = formulario.valorElegido("equipo", Equipo.class);
+                    List<Opciones> jugadores = new ArrayList<>();
+                    if (e != null) {
+                        for (ComposicionEquipo c : e.getComposicion()) {
+                            String estado = c.motivoInhabilitacion();
+                            jugadores.add(new Opciones(c.getJugador(), c.getJugador().getLogin() + " (#"
+                                    + c.getNumeroCamiseta() + ")" + (estado.isEmpty() ? "" : " · " + estado)));
+                        }
+                    }
+                    return jugadores;
+                })
+                .alCambiar("competencia", "equipo", "nomina")
+                .alCambiar("equipo", "nomina");
+        return formulario.conRegistro(registro);
+    }
+
+    private PanelFormulario resultadoEntreRivales() {
+        PanelFormulario formulario = new PanelFormulario("Resultado entre rivales",
+                "Partidos entre dos instituciones externas. Cuentan para la tabla de la liga.", "Registrar", f -> {
+                    Competencia competencia = f.leerOpcion("competencia", Competencia.class);
+                    EquipoExterno local = f.leerOpcion("local", EquipoExterno.class);
+                    EquipoExterno visitante = f.leerOpcion("visitante", EquipoExterno.class);
+                    int gl = f.leerEntero("goles_local");
+                    int gv = f.leerEntero("goles_visitante");
+                    admin.registrarResultadoExterno(competencia, local, visitante, gl, gv);
+                    return "Resultado registrado\n" + local.getNombre() + " " + gl + " - " + gv + " "
+                            + visitante.getNombre() + " en " + competencia.getNombre() + ".";
+                });
+        formulario.agregarCombo("competencia", "Competencia", this::competencias)
+                .agregarCombo("local", "Local", () -> rivalesDe(formulario.valorElegido("competencia", Competencia.class)))
+                .agregarCombo("visitante", "Visitante",
+                        () -> rivalesDe(formulario.valorElegido("competencia", Competencia.class)))
+                .agregarTexto("goles_local", "Marcador local")
+                .agregarTexto("goles_visitante", "Marcador visitante")
+                .alCambiar("competencia", "local", "visitante");
+        return formulario;
+    }
+
+    private static List<Opciones> rivalesDe(Competencia c) {
+        if (c == null) {
+            return new ArrayList<>();
+        }
+        return Opciones.de(c.getEquiposParticipantes(), e -> e.getNombre() + " (" + e.getClub() + ")");
+    }
+
+    private PanelFormulario tablaPosiciones() {
+        TablasCompetencia tablas = new TablasCompetencia();
+        return new PanelFormulario("Tabla de posiciones y goleadores",
+                "Puntos de liga: fútbol 3/1/0, baloncesto 2/1, voleibol 3/0.", "Ver", f -> {
+                    Competencia c = f.leerOpcion("competencia", Competencia.class);
+                    tablas.mostrar(c);
+                    String formato = c.esLiga() ? c.getPartidos().size() + " partidos del club y "
+                            + c.getResultadosExternos().size() + " entre rivales"
+                            : "Se juega por grupos y eliminación: la tabla de liga no aplica";
+                    return c.getNombre() + "\n" + formato + ".";
+                })
+                .agregarCombo("competencia", "Competencia", this::competencias)
+                .conRegistro(tablas);
+    }
+
+    /** Las dos tablas de una competencia, una debajo de la otra. */
+    private static class TablasCompetencia extends JPanel implements Actualizar {
+
+        private static final long serialVersionUID = 1L;
+        private Competencia competencia;
+        private final PanelTabla<FilaPosicion> posiciones;
+        private final PanelTabla<Map.Entry<Socio, Integer>> goleadores;
+
+        TablasCompetencia() {
+            super(new GridLayout(2, 1, 0, 12));
+            setOpaque(false);
+            posiciones = new PanelTabla<FilaPosicion>("Posiciones",
+                    () -> (competencia == null || !competencia.esLiga()) ? new ArrayList<FilaPosicion>()
+                            : competencia.tablaPosiciones())
+                    .columna("Equipo", FilaPosicion::getEquipo)
+                    .columna("PJ", FilaPosicion::getJugados)
+                    .columna("G", FilaPosicion::getGanados)
+                    .columna("E", FilaPosicion::getEmpatados)
+                    .columna("P", FilaPosicion::getPerdidos)
+                    .columna("A favor", FilaPosicion::getAFavor)
+                    .columna("En contra", FilaPosicion::getEnContra)
+                    .columna("Pts", FilaPosicion::getPuntos);
+            goleadores = new PanelTabla<Map.Entry<Socio, Integer>>("Goleadores",
+                    () -> competencia == null ? new ArrayList<Map.Entry<Socio, Integer>>()
+                            : competencia.goleadores().entrySet())
+                    .columna("Jugador", e -> e.getKey().getLogin())
+                    .columna("Goles / puntos / aces", Map.Entry::getValue)
+                    .columna("Partidos", e -> competencia.partidosJugadosPor(e.getKey()));
+            add(posiciones);
+            add(goleadores);
+        }
+
+        void mostrar(Competencia c) {
+            this.competencia = c;
+        }
+
+        @Override
+        public void actualizar() {
+            posiciones.actualizar();
+            goleadores.actualizar();
+        }
     }
 }
 
